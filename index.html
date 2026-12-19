@@ -114,4 +114,78 @@
           <article class="group-card">
             <div class="group-head"><h3>فريق B</h3><strong>0</strong></div>
             <div class="force-summary">دبابة 0  طيارة 0  صاروخ 0</div>
-            <p class="empty-state">
+            <p class="empty-state">لا أحد بعد</p>
+          </article>
+          <article class="group-card">
+            <div class="group-head"><h3>احتياط</h3><strong>0</strong></div>
+            <div class="force-summary">دبابة 0  طيارة 0  صاروخ 0</div>
+            <p class="empty-state">لا أحد بعد</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="season7-leaderboard" class="lb-card" aria-label="ترتيب الموسم 7">
+        <div class="lb-head">
+          <h2>ترتيب الموسم 7</h2>
+          <input id="lbSearch" type="search" placeholder="ابحث عن لاعب..." />
+        </div>
+
+        <div id="lbList"></div>
+        <div id="lbPinned"></div>
+
+        <button type="button" id="lbToggleMore" class="lb-more" hidden>عرض الكل</button>
+      </section>
+
+      <footer class="admin-footer">
+        <button type="button" class="admin-link" id="admin-open">للمشرفين: دخول</button>
+        <span>·</span>
+        <span id="registration-state">التسجيل مفتوح</span>
+      </footer>
+    </main>
+  </div>
+
+  <dialog id="admin-dialog" class="admin-dialog">
+    <form method="dialog" class="dialog-top"><h2>لوحة المشرف</h2><button class="close-dialog" aria-label="إغلاق">×</button></form>
+    <div id="admin-login-view">
+      <p class="dialog-description">سجّل الدخول بحساب المشرف لإدارة التسجيل والموعد.</p>
+      <label class="field-label" for="admin-email">البريد الإلكتروني</label>
+      <input id="admin-email" type="email" placeholder="admin@example.com" autocomplete="username">
+      <label class="field-label" for="admin-password">كلمة المرور</label>
+      <input id="admin-password" type="password" placeholder="كلمة المرور" autocomplete="current-password">
+      <button class="submit-button" id="admin-login" type="button">دخول</button>
+    </div>
+    <div id="admin-controls-view" hidden>
+      <div class="admin-status-row">
+        <span>حالة التسجيل</span><strong id="admin-registration-status">مفتوح</strong>
+      </div>
+      <button class="secondary-button" id="toggle-registration" type="button">قفل التسجيل</button>
+      <button id="reset-registrations-btn" type="button" class="btn-danger">تصفير قائمة المسجلين</button>
+      <label class="field-label" for="admin-event-date">تاريخ المعركة</label>
+      <input id="admin-event-date" type="date">
+      <label class="field-label" for="admin-start-time">وقت البداية</label>
+      <input id="admin-start-time" type="time">
+      <label class="field-label" for="admin-end-time">وقت النهاية</label>
+      <input id="admin-end-time" type="time">
+      <button class="submit-button" id="save-event" type="button">حفظ الموعد</button>
+
+      <hr class="lb-admin-divider" />
+      <div class="lb-admin-box">
+        <h3>إدارة ترتيب اللاعبين (الموسم 7)</h3>
+        <div class="lb-admin-inline-add">
+          <input id="lb-admin-name" type="text" placeholder="اسم اللاعب" />
+          <input id="lb-admin-points" type="number" placeholder="الرقم / النقاط" />
+          <button type="button" id="lb-admin-add" class="secondary-button">إضافة</button>
+        </div>
+        <div id="lb-admin-items" class="lb-admin-items"></div>
+      </div>
+
+      <button class="logout-button" id="admin-logout" type="button">تسجيل خروج المشرف</button>
+    </div>
+    <p class="admin-message" id="admin-message" role="status"></p>
+  </dialog>
+
+  <script>
+    // يمنع ظهور أخطاء التهيئة في حال لم يضف المستخدم بيانات Supabase بعد.
+  </script>
+</body>
+</html>
