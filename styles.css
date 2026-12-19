@@ -147,3 +147,99 @@ input::placeholder{color:#a69bc8}
 .secondary-button,.logout-button{border-color:#f3c34f;background:#241b4d;color:#f3c34f}
 .logout-button{border-color:#b85d79;color:#ffb8c7;background:#32152e}
 .admin-message{color:#f3c34f}
+/* Season 7 Leaderboard */
+.lb-card{
+  margin-top:27px;
+  padding:clamp(16px,3vw,24px);
+  border:1px solid var(--gold);
+  border-radius:20px;
+  background:var(--cream);
+  box-shadow:var(--shadow)
+}
+.lb-head{
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:14px
+}
+.lb-head h2{
+  margin:0;
+  color:#eee9ff;
+  font-size:clamp(21px,4vw,26px);
+  font-weight:900
+}
+.lb-head input{
+  width:auto;
+  min-width:220px;
+  height:44px;
+  margin:0;
+  padding:0 14px;
+  border:1.5px solid var(--gold);
+  border-radius:12px;
+  background:#241b4d;
+  color:#eee9ff
+}
+.lb-tabs{display:flex;gap:10px;margin-bottom:16px}
+.lb-tab{
+  flex:1;
+  min-height:44px;
+  padding:10px 14px;
+  border:1.5px solid var(--gold);
+  border-radius:12px;
+  background:#241b4d;
+  color:#b8afd4;
+  font-weight:800
+}
+.lb-tab.active{
+  border-color:var(--gold-dark);
+  color:var(--gold-dark);
+  background:rgba(243,195,79,.12)
+}
+.lb-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:12px 16px;
+  margin-bottom:10px;
+  border:1px solid var(--gold);
+  border-radius:14px;
+  background:#241b4d;
+  transition:transform .15s ease
+}
+.lb-row:hover{transform:translateY(-1px)}
+.lb-row.rank-1{
+  background:linear-gradient(90deg,rgba(243,195,79,.2),#241b4d);
+  border-color:var(--gold-dark)
+}
+.lb-row.rank-2{
+  background:linear-gradient(90deg,rgba(142,185,255,.18),#241b4d);
+  border-color:#8eb9ff
+}
+.lb-row.rank-3{
+  background:linear-gradient(90deg,rgba(194,160,255,.18),#241b4d);
+  border-color:#c2a0ff
+}
+.lb-row.highlight-vpv{
+  border-color:#668f86;
+  box-shadow:0 0 0 1px rgba(185,231,216,.28)
+}
+.lb-right{display:flex;align-items:center;gap:12px}
+.lb-rank{min-width:34px;text-align:center;font-weight:900;font-size:16px;color:#eee9ff}
+.lb-name{font-weight:800;color:#eee9ff}
+.lb-sub{font-size:12px;color:#b8afd4}
+.lb-points{font-weight:900;font-size:16px;color:var(--gold-dark);direction:ltr}
+#lbPinned{margin-top:12px;padding-top:12px;border-top:1px dashed var(--gold)}
+.lb-more{
+  width:100%;
+  min-height:46px;
+  margin-top:12px;
+  padding:10px;
+  border:1px solid var(--gold-dark);
+  border-radius:12px;
+  background:#241b4d;
+  color:var(--gold-dark);
+  font-weight:800
+}

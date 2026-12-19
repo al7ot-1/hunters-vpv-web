@@ -114,7 +114,22 @@
           </article>
         </div>
       </section>
+<section id="season7-leaderboard" class="lb-card" aria-label="ترتيب الموسم 7">
+  <div class="lb-head">
+    <h2>ترتيب الموسم 7</h2>
+    <input id="lbSearch" type="search" placeholder="ابحث عن لاعب أو تحالف..." />
+  </div>
 
+  <div class="lb-tabs">
+    <button type="button" class="lb-tab active" data-category="players">ترتيب اللاعبين</button>
+    <button type="button" class="lb-tab" data-category="alliances">ترتيب التحالفات</button>
+  </div>
+
+  <div id="lbList"></div>
+  <div id="lbPinned"></div>
+
+  <button type="button" id="lbToggleMore" class="lb-more" hidden>عرض الكل</button>
+</section>
       <footer class="admin-footer">
         <button type="button" class="admin-link" id="admin-open">للمشرفين: دخول</button>
         <span>·</span>

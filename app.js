@@ -16,6 +16,13 @@
   let adminSession = false;
   let realtimeChannel = null;
 
+  // Season 7 Leaderboard state (limit 50 by default)
+  const LB_LIMIT = 50;
+  let lbCategory = "players";
+  let lbShowAll = false;
+  let lbRows = [];
+  const lbMedals = { 1: "🥇", 2: "🥈", 3: "🥉" };
+
   const configured = () => {
     const c = window.VPV_CONFIG || {};
     return c.SUPABASE_URL && c.SUPABASE_ANON_KEY &&
@@ -127,6 +134,87 @@
     return String(value ?? "").replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
   }
 
+  function renderLbRow(item, rank, isPinned = false) {
+    const rankClass = rank === 1 ? "rank-1" : rank === 2 ? "rank-2" : rank === 3 ? "rank-3" : "";
+    const isVpv = /vpv/i.test(item.name || "");
+    const highlight = isVpv ? "highlight-vpv" : "";
+    const medal = lbMedals[rank] || `#${rank}`;
+    const pointsText = Number(item.points || 0).toLocaleString("en-US");
+
+    return `
+      <div class="lb-row ${rankClass} ${highlight} ${isPinned ? "pinned" : ""}">
+        <div class="lb-right">
+          <div class="lb-rank">${medal}</div>
+          <div>
+            <div class="lb-name">${escapeHtml(item.name)}</div>
+            <div class="lb-sub">${escapeHtml(item.sub_label || "")}</div>
+          </div>
+        </div>
+        <div class="lb-points">${pointsText}</div>
+      </div>
+    `;
+  }
+
+  function renderLeaderboard() {
+    const listEl = $("lbList");
+    const pinnedEl = $("lbPinned");
+    const btnMore = $("lbToggleMore");
+    if (!listEl) return;
+
+    const q = ($("lbSearch")?.value || "").trim().toLowerCase();
+    const ranked = lbRows.map((row, idx) => ({ ...row, rank: idx + 1 }));
+    const filtered = q
+      ? ranked.filter((r) =>
+          (r.name || "").toLowerCase().includes(q) ||
+          (r.sub_label || "").toLowerCase().includes(q)
+        )
+      : ranked;
+
+    const visible = lbShowAll || q ? filtered : filtered.slice(0, LB_LIMIT);
+
+    listEl.innerHTML = visible.length
+      ? visible.map((r) => renderLbRow(r, r.rank)).join("")
+      : '<p class="lb-sub">لا توجد بيانات في ترتيب الموسم 7 بعد.</p>';
+
+    const pinnedTarget = ranked.find((r) =>
+      lbCategory === "alliances"
+        ? /vpv\s*\]?\s*hunters/i.test(r.name || "")
+        : /al7ot1/i.test(r.name || "")
+    );
+
+    if (pinnedEl) {
+      pinnedEl.innerHTML = pinnedTarget
+        ? `<div class="lb-sub" style="margin-bottom:6px;">ترتيبك / تحالفك المثبّت</div>${renderLbRow(pinnedTarget, pinnedTarget.rank, true)}`
+        : "";
+    }
+
+    if (btnMore) {
+      const hasMore = !q && filtered.length > LB_LIMIT;
+      btnMore.hidden = !hasMore;
+      btnMore.textContent = lbShowAll ? "إظهار أول 50 فقط" : `عرض الكل (${filtered.length})`;
+    }
+  }
+
+  async function loadLeaderboard() {
+    if (!configured() || !supabase) {
+      lbRows = [];
+      renderLeaderboard();
+      return;
+    }
+    const { data, error } = await supabase
+      .from("season7_leaderboard")
+      .select("id, category, name, sub_label, points")
+      .eq("category", lbCategory)
+      .order("points", { ascending: false });
+
+    if (error) {
+      console.error("Leaderboard error:", error);
+      return;
+    }
+    lbRows = data || [];
+    renderLeaderboard();
+  }
+
   function updateRegistrationState() {
     const open = !!settings.registration_open;
     $("registration-state").textContent = open ? "التسجيل مفتوح" : "التسجيل مغلق";
@@ -170,7 +258,7 @@
       showNotice("أكمل اسمك وقوتك واختر نوع القوات قبل التسجيل.", "error");
       return;
     }
-const TEAM_LIMIT = 20;
+    const TEAM_LIMIT = 20;
     if (selectedTeam === "A" || selectedTeam === "B") {
       const currentTeamCount = registrations.filter(r => r.team === selectedTeam).length;
       if (currentTeamCount >= TEAM_LIMIT) {
@@ -200,6 +288,7 @@ const TEAM_LIMIT = 20;
     realtimeChannel = supabase.channel("vpv-live-updates")
       .on("postgres_changes", { event: "*", schema: "public", table: "registrations" }, loadData)
       .on("postgres_changes", { event: "*", schema: "public", table: "settings" }, loadData)
+      .on("postgres_changes", { event: "*", schema: "public", table: "season7_leaderboard" }, loadLeaderboard)
       .subscribe();
   }
 
@@ -286,7 +375,8 @@ const TEAM_LIMIT = 20;
     registrations = registrations.filter(r => String(r.id) !== String(id));
     renderRegistrations();
   };
-async function resetRegistrations() {
+
+  async function resetRegistrations() {
     if (!adminSession || !supabase) {
       $("admin-message").textContent = "سجّل الدخول كمشرف أولاً.";
       return;
@@ -322,7 +412,8 @@ async function resetRegistrations() {
     renderRegistrations();
     $("admin-message").textContent = "تم تصفير قائمة المسجلين بنجاح.";
   }
-$("reset-registrations-btn")?.addEventListener("click", resetRegistrations);
+
+  $("reset-registrations-btn")?.addEventListener("click", resetRegistrations);
   document.querySelectorAll(".team-option").forEach(btn => btn.addEventListener("click", () => setTeam(btn.dataset.team)));
   document.querySelectorAll(".force-option").forEach(btn => btn.addEventListener("click", () => setForce(btn.dataset.force)));
   $("registration-form").addEventListener("submit", registerPlayer);
@@ -332,6 +423,21 @@ $("reset-registrations-btn")?.addEventListener("click", resetRegistrations);
   $("save-event").addEventListener("click", saveEvent);
   $("admin-logout").addEventListener("click", adminLogout);
 
+  document.querySelectorAll(".lb-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".lb-tab").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      lbCategory = btn.dataset.category;
+      lbShowAll = false;
+      loadLeaderboard();
+    });
+  });
+  $("lbSearch")?.addEventListener("input", renderLeaderboard);
+  $("lbToggleMore")?.addEventListener("click", () => {
+    lbShowAll = !lbShowAll;
+    renderLeaderboard();
+  });
+
   if (configured() && window.supabase) {
     supabase = window.supabase.createClient(window.VPV_CONFIG.SUPABASE_URL, window.VPV_CONFIG.SUPABASE_ANON_KEY);
     supabase.auth.getSession().then(({ data }) => {
@@ -339,10 +445,12 @@ $("reset-registrations-btn")?.addEventListener("click", resetRegistrations);
       renderRegistrations();
     });
     loadData();
+    loadLeaderboard();
     subscribeRealtime();
   } else {
     updateEventDisplay();
     renderRegistrations();
+    renderLeaderboard();
     showNotice("نسخة معاينة: أكمل ربط Supabase لتفعيل التسجيل المشترك ولوحة المشرف.");
   }
   setInterval(updateCountdown, 1000);
