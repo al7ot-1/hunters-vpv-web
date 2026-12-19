@@ -107,6 +107,76 @@
     });
   }
 
+  function parsePowerNumber(value) {
+    const match = String(value ?? "").match(/\d+(?:\.\d+)?/);
+    return match ? Number(match[0]) : 0;
+  }
+
+  function buildRosterText() {
+    const groups = [
+      { key: "A", title: "🟦 فريق A" },
+      { key: "B", title: "🟥 فريق B" },
+      { key: "reserve", title: "🟨 الاحتياط" }
+    ];
+
+    const dateText = $("event-date")?.textContent || formatDate(settings.battle_date) || "—";
+    const timeText = $("event-time")?.textContent || settings.battle_time || "—";
+
+    const lines = [
+      "⚔️ تشكيلة ساحة معركة عاصفة الصحراء (VpV WEP)",
+      `📅 ${dateText} | 🕒 ${timeText} | 👥 الإجمالي: ${registrations.length}`
+    ];
+
+    groups.forEach(({ key, title }) => {
+      const players = registrations.filter(r => r.team === key);
+      const totalPower = players.reduce((sum, p) => sum + parsePowerNumber(p.power_name), 0);
+      lines.push("", `${title} (${players.length} لاعب${totalPower ? ` · مجموع القوة: ${totalPower.toFixed(2).replace(/\.00$/, "")}` : ""})`);
+
+      if (!players.length) {
+        lines.push("— لا يوجد مسجلين");
+        return;
+      }
+
+      players.forEach((p, idx) => {
+        const forceLabel = forceNames[p.force] || p.force || "-";
+        lines.push(`${idx + 1}. ${p.player_name} | ${p.power_name || "-"} | ${forceLabel}`);
+      });
+    });
+
+    return lines.join("\n");
+  }
+
+  async function copyRoster() {
+    const btn = $("copyRosterBtn");
+    if (!btn) return;
+    const text = buildRosterText();
+    const original = btn.textContent;
+
+    try {
+      await navigator.clipboard.writeText(text);
+      btn.textContent = "✅ تم نسخ التشكيلة!";
+    } catch {
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(area);
+      if (ok) {
+        btn.textContent = "✅ تم نسخ التشكيلة!";
+      } else {
+        prompt("انسخ التشكيلة يدوياً:", text);
+      }
+    }
+
+    setTimeout(() => {
+      btn.textContent = original;
+    }, 2000);
+  }
+
   function renderRegistrations() {
     const groups = ["A", "B", "reserve"];
     $("total-count").textContent = registrations.length;
@@ -386,126 +456,3 @@
 
   async function toggleRegistration() {
     const next = !settings.registration_open;
-    const { error } = await supabase.from("settings").update({ registration_open: next }).eq("id", 1);
-    if (error) { $("admin-message").textContent = "تعذر تحديث الحالة: " + error.message; return; }
-    settings.registration_open = next;
-    updateRegistrationState();
-    $("admin-message").textContent = next ? "تم فتح التسجيل." : "تم قفل التسجيل.";
-  }
-
-  async function saveEvent() {
-    const date = $("admin-event-date").value;
-    const start = $("admin-start-time").value;
-    const end = $("admin-end-time").value;
-    if (!date || !start || !end) { $("admin-message").textContent = "أدخل التاريخ ووقتي البداية والنهاية."; return; }
-    const eventAt = new Date(`${date}T${start}:00+03:00`).toISOString();
-    const eventEnd = new Date(`${date}T${end}:00+03:00`).toISOString();
-    if (new Date(eventEnd) <= new Date(eventAt)) { $("admin-message").textContent = "وقت النهاية يجب أن يكون بعد البداية."; return; }
-    const battleTime = `${start} – ${end}`;
-    const payload = { battle_date: date, battle_time: battleTime };
-    const { error } = await supabase.from("settings").update(payload).eq("id", 1);
-    if (error) { $("admin-message").textContent = "تعذر حفظ الموعد: " + error.message; return; }
-    settings.battle_date = date;
-    settings.battle_time = battleTime;
-    settings.event_at = eventAt;
-    settings.event_end = eventEnd;
-    updateEventDisplay();
-    $("admin-message").textContent = "تم حفظ الموعد.";
-  }
-
-  async function adminLogout() {
-    if (supabase) await supabase.auth.signOut();
-    adminSession = false;
-    updateAdminView();
-    renderRegistrations();
-    $("admin-message").textContent = "تم تسجيل الخروج.";
-  }
-
-  window.deletePlayer = async function deletePlayer(id) {
-    if (!adminSession || !id || !supabase) return;
-    const { error } = await supabase
-      .from("registrations")
-      .delete()
-      .eq("id", id);
-
-    if (error) {
-      alert("تعذر حذف اللاعب: " + error.message);
-      return;
-    }
-
-    registrations = registrations.filter(r => String(r.id) !== String(id));
-    renderRegistrations();
-  };
-
-  async function resetRegistrations() {
-    if (!adminSession || !supabase) {
-      $("admin-message").textContent = "سجّل الدخول كمشرف أولاً.";
-      return;
-    }
-
-    const firstConfirm = confirm(
-      "هل أنت متأكد من تصفير قائمة المسجلين بالكامل بعد انتهاء المعركة؟"
-    );
-    if (!firstConfirm) return;
-
-    const code = prompt('اكتب كلمة "تصفير" لتأكيد حذف جميع المسجلين:');
-    if (code !== "تصفير") {
-      $("admin-message").textContent = "تم إلغاء التصفير.";
-      return;
-    }
-
-    const btn = $("reset-registrations-btn");
-    if (btn) btn.disabled = true;
-
-    const { error } = await supabase
-      .from("registrations")
-      .delete()
-      .not("id", "is", null);
-
-    if (btn) btn.disabled = false;
-
-    if (error) {
-      $("admin-message").textContent = "تعذر تصفير القائمة: " + error.message;
-      return;
-    }
-
-    registrations = [];
-    renderRegistrations();
-    $("admin-message").textContent = "تم تصفير قائمة المسجلين بنجاح.";
-  }
-
-  $("reset-registrations-btn")?.addEventListener("click", resetRegistrations);
-  document.querySelectorAll(".team-option").forEach(btn => btn.addEventListener("click", () => setTeam(btn.dataset.team)));
-  document.querySelectorAll(".force-option").forEach(btn => btn.addEventListener("click", () => setForce(btn.dataset.force)));
-  $("registration-form").addEventListener("submit", registerPlayer);
-  $("admin-open").addEventListener("click", openAdmin);
-  $("admin-login").addEventListener("click", adminLogin);
-  $("toggle-registration").addEventListener("click", toggleRegistration);
-  $("save-event").addEventListener("click", saveEvent);
-  $("admin-logout").addEventListener("click", adminLogout);
-
-  $("lb-admin-add")?.addEventListener("click", addLeaderboardPlayer);
-  $("lbSearch")?.addEventListener("input", renderLeaderboard);
-  $("lbToggleMore")?.addEventListener("click", () => {
-    lbShowAll = !lbShowAll;
-    renderLeaderboard();
-  });
-
-  if (configured() && window.supabase) {
-    supabase = window.supabase.createClient(window.VPV_CONFIG.SUPABASE_URL, window.VPV_CONFIG.SUPABASE_ANON_KEY);
-    supabase.auth.getSession().then(({ data }) => {
-      adminSession = !!data.session;
-      renderRegistrations();
-      renderAdminLeaderboard();
-    });
-    loadData();
-    loadLeaderboard();
-    subscribeRealtime();
-  } else {
-    updateEventDisplay();
-    renderRegistrations();
-    renderLeaderboard();
-    showNotice("نسخة معاينة: أكمل ربط Supabase لتفعيل التسجيل المشترك ولوحة المشرف.");
-  }
-  setInterval(updateCountdown, 1000);
-})();

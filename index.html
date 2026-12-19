@@ -15,6 +15,12 @@
   <script defer src="app.js"></script>
 </head>
 <body>
+  <nav class="quick-nav" aria-label="أقسام الموقع">
+    <a href="#team-heading">📝 التسجيل</a>
+    <a href="#registrants-heading">⚔️ المسجلين</a>
+    <a href="#season7-leaderboard">🏆 ترتيب الموسم 7</a>
+  </nav>
+
   <div class="page-shell">
     <header class="hero">
       <div class="hero-top">
@@ -96,6 +102,9 @@
           <h2 id="registrants-heading">المسجلين</h2>
           <span class="total-pill"><b id="total-count">0</b> لاعب</span>
         </div>
+        <button type="button" id="copyRosterBtn" class="copy-roster-btn">
+          📋 نسخ التشكيلة (واتساب / ديسكورد)
+        </button>
         <div class="registrant-groups" id="registrant-groups">
           <article class="group-card">
             <div class="group-head"><h3>فريق A</h3><strong>0</strong></div>
