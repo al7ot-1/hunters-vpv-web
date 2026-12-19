@@ -243,3 +243,25 @@ input::placeholder{color:#a69bc8}
   color:var(--gold-dark);
   font-weight:800
 }
+.lb-admin-divider{border:0;border-top:1px solid var(--gold);margin:16px 0}
+.lb-admin-box h3{margin:0 0 10px;font-size:17px;color:var(--gold-dark)}
+.lb-admin-inline-add{display:grid;grid-template-columns:1fr 135px auto;gap:8px;margin-bottom:12px}
+.lb-admin-inline-add input{
+  width:100%;height:42px;margin:0;padding:0 10px;
+  border:1.5px solid var(--gold);border-radius:10px;background:#241b4d;color:#eee9ff
+}
+.lb-admin-inline-add .secondary-button{min-height:42px;margin:0;padding:0 14px;width:auto}
+.lb-admin-items{display:grid;gap:8px;max-height:280px;overflow:auto}
+.lb-admin-row{
+  display:grid;grid-template-columns:1fr 125px auto auto;gap:6px;align-items:center;
+  padding:8px;border:1px solid var(--gold);border-radius:10px;background:#241b4d
+}
+.lb-admin-row input{
+  width:100%;height:36px;margin:0;padding:0 8px;font-size:13px;
+  border:1px solid var(--gold);border-radius:8px;background:#17112f;color:#eee9ff
+}
+.lb-admin-btn{
+  height:36px;padding:0 10px;border:1px solid var(--gold-dark);border-radius:8px;
+  background:#17112f;color:var(--gold-dark);font-size:12px;font-weight:700
+}
+.lb-admin-btn.danger{border-color:#b85d79;color:#ffb8c7}

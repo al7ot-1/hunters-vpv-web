@@ -16,11 +16,10 @@
   let adminSession = false;
   let realtimeChannel = null;
 
-  // Season 7 Leaderboard state (limit 50 by default)
+  // Season 7 Leaderboard (Players only, limit 50 by default)
   const LB_LIMIT = 50;
-  let lbCategory = "players";
-  let lbShowAll = false;
   let lbRows = [];
+  let lbShowAll = false;
   const lbMedals = { 1: "🥇", 2: "🥈", 3: "🥉" };
 
   const configured = () => {
@@ -136,8 +135,7 @@
 
   function renderLbRow(item, rank, isPinned = false) {
     const rankClass = rank === 1 ? "rank-1" : rank === 2 ? "rank-2" : rank === 3 ? "rank-3" : "";
-    const isVpv = /vpv/i.test(item.name || "");
-    const highlight = isVpv ? "highlight-vpv" : "";
+    const highlight = /vpv/i.test(item.name || "") ? "highlight-vpv" : "";
     const medal = lbMedals[rank] || `#${rank}`;
     const pointsText = Number(item.points || 0).toLocaleString("en-US");
 
@@ -147,12 +145,92 @@
           <div class="lb-rank">${medal}</div>
           <div>
             <div class="lb-name">${escapeHtml(item.name)}</div>
-            <div class="lb-sub">${escapeHtml(item.sub_label || "")}</div>
+            <div class="lb-sub">ترتيب الموسم 7</div>
           </div>
         </div>
         <div class="lb-points">${pointsText}</div>
       </div>
     `;
+  }
+
+  function renderAdminLeaderboard() {
+    const wrap = $("lb-admin-items");
+    if (!wrap) return;
+    if (!adminSession) { wrap.innerHTML = ""; return; }
+    if (!lbRows.length) {
+      wrap.innerHTML = '<p class="lb-sub">لا يوجد لاعبون في الترتيب بعد.</p>';
+      return;
+    }
+
+    wrap.innerHTML = lbRows.map((row) => `
+      <div class="lb-admin-row" data-id="${escapeHtml(row.id)}">
+        <input type="text" class="lb-edit-name" value="${escapeHtml(row.name)}" aria-label="اسم اللاعب" />
+        <input type="number" class="lb-edit-points" value="${Number(row.points || 0)}" aria-label="رقم اللاعب" />
+        <button type="button" class="lb-admin-btn" onclick="saveLeaderboardInline('${escapeHtml(row.id)}')">حفظ</button>
+        <button type="button" class="lb-admin-btn danger" onclick="deleteLeaderboardRow('${escapeHtml(row.id)}')">✕</button>
+      </div>
+    `).join("");
+  }
+
+  window.saveLeaderboardInline = async function saveLeaderboardInline(id) {
+    if (!adminSession || !supabase) return;
+    const rowEl = document.querySelector(`.lb-admin-row[data-id="${CSS.escape(String(id))}"]`);
+    if (!rowEl) return;
+    const name = rowEl.querySelector(".lb-edit-name")?.value.trim();
+    const points = Number(rowEl.querySelector(".lb-edit-points")?.value);
+    if (!name || !Number.isFinite(points)) {
+      $("admin-message").textContent = "تأكد من الاسم والرقم.";
+      return;
+    }
+    const { error } = await supabase
+      .from("season7_leaderboard")
+      .update({ name, points, updated_at: new Date().toISOString() })
+      .eq("id", id);
+    if (error) {
+      $("admin-message").textContent = "تعذر التعديل: " + error.message;
+      return;
+    }
+    $("admin-message").textContent = "تم حفظ التعديل.";
+    await loadLeaderboard();
+  };
+
+  window.deleteLeaderboardRow = async function deleteLeaderboardRow(id) {
+    if (!adminSession || !supabase) return;
+    const { error } = await supabase.from("season7_leaderboard").delete().eq("id", id);
+    if (error) {
+      $("admin-message").textContent = "تعذر الحذف: " + error.message;
+      return;
+    }
+    $("admin-message").textContent = "تم حذف اللاعب.";
+    await loadLeaderboard();
+  };
+
+  async function addLeaderboardPlayer() {
+    if (!adminSession || !supabase) {
+      $("admin-message").textContent = "سجّل الدخول كمشرف أولاً.";
+      return;
+    }
+    const name = $("lb-admin-name")?.value.trim();
+    const points = Number($("lb-admin-points")?.value);
+    if (!name || !Number.isFinite(points)) {
+      $("admin-message").textContent = "أدخل اسم اللاعب والرقم.";
+      return;
+    }
+    const { error } = await supabase.from("season7_leaderboard").insert({
+      category: "players",
+      name,
+      sub_label: "",
+      points,
+      updated_at: new Date().toISOString()
+    });
+    if (error) {
+      $("admin-message").textContent = "تعذر الإضافة: " + error.message;
+      return;
+    }
+    $("lb-admin-name").value = "";
+    $("lb-admin-points").value = "";
+    $("admin-message").textContent = "تمت إضافة اللاعب.";
+    await loadLeaderboard();
   }
 
   function renderLeaderboard() {
@@ -163,28 +241,17 @@
 
     const q = ($("lbSearch")?.value || "").trim().toLowerCase();
     const ranked = lbRows.map((row, idx) => ({ ...row, rank: idx + 1 }));
-    const filtered = q
-      ? ranked.filter((r) =>
-          (r.name || "").toLowerCase().includes(q) ||
-          (r.sub_label || "").toLowerCase().includes(q)
-        )
-      : ranked;
-
+    const filtered = q ? ranked.filter((r) => (r.name || "").toLowerCase().includes(q)) : ranked;
     const visible = lbShowAll || q ? filtered : filtered.slice(0, LB_LIMIT);
 
     listEl.innerHTML = visible.length
       ? visible.map((r) => renderLbRow(r, r.rank)).join("")
       : '<p class="lb-sub">لا توجد بيانات في ترتيب الموسم 7 بعد.</p>';
 
-    const pinnedTarget = ranked.find((r) =>
-      lbCategory === "alliances"
-        ? /vpv\s*\]?\s*hunters/i.test(r.name || "")
-        : /al7ot1/i.test(r.name || "")
-    );
-
+    const me = ranked.find((r) => /al7ot1/i.test(r.name || ""));
     if (pinnedEl) {
-      pinnedEl.innerHTML = pinnedTarget
-        ? `<div class="lb-sub" style="margin-bottom:6px;">ترتيبك / تحالفك المثبّت</div>${renderLbRow(pinnedTarget, pinnedTarget.rank, true)}`
+      pinnedEl.innerHTML = me
+        ? `<div class="lb-sub" style="margin-bottom:6px;">ترتيبك المثبّت</div>${renderLbRow(me, me.rank, true)}`
         : "";
     }
 
@@ -193,24 +260,17 @@
       btnMore.hidden = !hasMore;
       btnMore.textContent = lbShowAll ? "إظهار أول 50 فقط" : `عرض الكل (${filtered.length})`;
     }
+    renderAdminLeaderboard();
   }
 
   async function loadLeaderboard() {
-    if (!configured() || !supabase) {
-      lbRows = [];
-      renderLeaderboard();
-      return;
-    }
+    if (!configured() || !supabase) { lbRows = []; renderLeaderboard(); return; }
     const { data, error } = await supabase
       .from("season7_leaderboard")
       .select("id, category, name, sub_label, points")
-      .eq("category", lbCategory)
+      .eq("category", "players")
       .order("points", { ascending: false });
-
-    if (error) {
-      console.error("Leaderboard error:", error);
-      return;
-    }
+    if (error) { console.error("Leaderboard error:", error); return; }
     lbRows = data || [];
     renderLeaderboard();
   }
@@ -306,6 +366,7 @@
       $("admin-start-time").value = getStartTimeValue();
       $("admin-end-time").value = getEndTimeValue();
     }
+    renderAdminLeaderboard();
   }
 
   async function adminLogin() {
@@ -423,15 +484,7 @@
   $("save-event").addEventListener("click", saveEvent);
   $("admin-logout").addEventListener("click", adminLogout);
 
-  document.querySelectorAll(".lb-tab").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".lb-tab").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      lbCategory = btn.dataset.category;
-      lbShowAll = false;
-      loadLeaderboard();
-    });
-  });
+  $("lb-admin-add")?.addEventListener("click", addLeaderboardPlayer);
   $("lbSearch")?.addEventListener("input", renderLeaderboard);
   $("lbToggleMore")?.addEventListener("click", () => {
     lbShowAll = !lbShowAll;
@@ -443,6 +496,7 @@
     supabase.auth.getSession().then(({ data }) => {
       adminSession = !!data.session;
       renderRegistrations();
+      renderAdminLeaderboard();
     });
     loadData();
     loadLeaderboard();
