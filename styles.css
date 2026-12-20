@@ -74,9 +74,8 @@ button{cursor:pointer}
   border-radius:28px;
   padding:clamp(22px,5vw,42px);
   background:
-    radial-gradient(circle at 82% 22%,rgba(243,195,79,.18),transparent 46%),
-    radial-gradient(circle at 18% 85%,rgba(118,80,167,.28),transparent 52%),
-    linear-gradient(125deg,#120b2e,#241859 58%,#150d36);
+    linear-gradient(125deg,rgba(18,11,46,.78),rgba(36,24,89,.72) 58%,rgba(21,13,54,.82)),
+    url("vpvwep.webp") center 48%/cover no-repeat;
   box-shadow:var(--shadow);
 }
 .hero-top{display:flex;align-items:center;gap:15px}
