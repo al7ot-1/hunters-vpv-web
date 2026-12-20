@@ -182,3 +182,57 @@
   background:rgba(243,195,79,.18);
   transform:translateY(-1px)
 }
+/* Fix layout overlap, RTL alignment, and dark card surfaces */
+.page-shell{
+  position:relative;
+  z-index:1;
+  direction:rtl;
+  text-align:right;
+  padding-top:76px;
+}
+.hero,
+.registration-card,
+.group-card,
+.lb-card,
+.count-card,
+.team-option,
+.force-option,
+input{
+  position:relative;
+  z-index:1;
+  direction:rtl;
+  text-align:right;
+}
+.hero{
+  border-color:#403078;
+  background:radial-gradient(circle at 82% 22%,rgba(243,195,79,.18),transparent 46%),radial-gradient(circle at 18% 85%,rgba(118,80,167,.28),transparent 52%),linear-gradient(125deg,#120b2e,#241859 58%,#150d36);
+}
+.registration-card{
+  border-color:#49358f;
+  background:#17112f;
+}
+.group-card{
+  border-color:#49358f;
+  background:#1b153b;
+}
+.quick-nav{
+  position:fixed;
+  top:12px;
+  left:50%;
+  right:auto;
+  transform:translateX(-50%);
+  flex-direction:row;
+  padding:6px 10px;
+  gap:8px;
+  max-width:95vw;
+  overflow-x:auto;
+  z-index:999;
+}
+.quick-nav a{
+  padding:6px 12px;
+  font-size:12px;
+}
+.count-card strong,
+.lb-points{
+  direction:ltr;
+}
