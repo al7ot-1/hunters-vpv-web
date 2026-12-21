@@ -250,3 +250,24 @@ input::placeholder{color:#a69bc8}
   .force-option{min-height:78px}
   .group-card{padding:15px}
 }
+/* Train Schedule */
+.train-section{position:relative;overflow:hidden;margin-top:27px;border:1px solid var(--border);border-radius:20px;background:linear-gradient(145deg,rgba(13,8,34,.84),rgba(27,21,59,.88)),url("vpvwep.webp") center/cover no-repeat;box-shadow:var(--shadow)}
+.train-bg-overlay{position:absolute;inset:0;background:radial-gradient(circle at top,rgba(243,195,79,.14),transparent 58%);pointer-events:none}
+.train-content{position:relative;z-index:1;padding:clamp(16px,3vw,24px)}
+.train-header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.train-header h2{margin:0;font-size:clamp(21px,4vw,26px);font-weight:900;color:var(--text)}
+.train-subtitle{margin:4px 0 0;color:var(--muted);font-size:14px}
+.train-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.train-tab{padding:10px 16px;border:1.5px solid var(--border);border-radius:12px;background:var(--surface-2);color:var(--text);font-weight:800}
+.train-tab.active{border-color:var(--gold);background:var(--gold);color:#211642}
+.train-table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:16px;background:rgba(23,17,47,.82)}
+.train-table{width:100%;border-collapse:collapse}
+.train-table th,.train-table td{padding:12px 14px;border-bottom:1px solid rgba(73,53,143,.55);text-align:center}
+.train-table thead th{background:var(--surface-3);color:var(--gold);font-weight:900}
+.train-table tbody tr:last-child td{border-bottom:0}
+.train-edit-form{margin-top:18px;padding:16px;border:1px solid var(--border);border-radius:16px;background:rgba(23,17,47,.9)}
+.train-edit-form h3{margin:0 0 10px;color:var(--gold);font-size:17px}
+.train-edit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.train-edit-grid select,.train-edit-grid input{width:100%;height:46px;margin:0;padding:0 12px;border:1.5px solid var(--border);border-radius:12px;background:var(--surface-2);color:var(--text)}
+.train-save-btn{height:46px;padding:0 16px;border:0;border-radius:12px;background:var(--gold);color:#211642;font-weight:900}
+.train-edit-status{margin:10px 0 0;color:var(--gold);font-size:14px}
