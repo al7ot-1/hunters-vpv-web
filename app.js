@@ -569,21 +569,140 @@
     renderLeaderboard();
   });
 
-  if (configured() && window.supabase) {
+if (configured() && window.supabase) {
     supabase = window.supabase.createClient(window.VPV_CONFIG.SUPABASE_URL, window.VPV_CONFIG.SUPABASE_ANON_KEY);
     supabase.auth.getSession().then(({ data }) => {
       adminSession = !!data.session;
       renderRegistrations();
       renderAdminLeaderboard();
+      initTrainAdminForm();
     });
     loadData();
     loadLeaderboard();
+    loadTrainSchedule(currentTrainNo);
+    bindTrainRealtime();
     subscribeRealtime();
+  }
   } else {
     updateEventDisplay();
     renderRegistrations();
     renderLeaderboard();
     showNotice("نسخة معاينة: أكمل ربط Supabase لتفعيل التسجيل المشترك ولوحة المشرف.");
   }
+  // --- جدول قطار التحالف (train_schedule) ---
+  let currentTrainNo = 1;
+  let trainRowsCache = [];
+  let trainRealtimeBound = false;
+
+  function syncTrainEditInputs() {
+    const trainNo = Number($("train-edit-no")?.value || currentTrainNo);
+    const dayOrder = Number($("train-edit-day")?.value || 1);
+    const row = trainRowsCache.find(
+      (r) => Number(r.train_no) === trainNo && Number(r.day_order) === dayOrder
+    );
+
+    const conductorInput = $("train-edit-conductor");
+    const guardianInput = $("train-edit-guardian");
+    if (conductorInput) conductorInput.value = row?.conductor || "";
+    if (guardianInput) guardianInput.value = row?.guardian || "";
+  }
+
+  async function loadTrainSchedule(trainNo = currentTrainNo) {
+    currentTrainNo = trainNo;
+    const tbody = $("train-schedule-body");
+    if (!tbody || !configured() || !supabase) return;
+
+    const { data, error } = await supabase
+      .from("train_schedule")
+      .select("train_no, day_order, day_name, conductor, guardian")
+      .eq("train_no", trainNo)
+      .order("day_order", { ascending: true });
+
+    if (error) {
+      tbody.innerHTML = `<tr><td colspan="4">تعذر تحميل جدول القطار</td></tr>`;
+      return;
+    }
+
+    trainRowsCache = [
+      ...trainRowsCache.filter((r) => Number(r.train_no) !== Number(trainNo)),
+      ...(data || []),
+    ];
+
+    tbody.innerHTML = (data || [])
+      .map(
+        (row) => `
+          <tr>
+            <td>${row.day_order}</td>
+            <td>${escapeHtml(row.day_name)}</td>
+            <td>${escapeHtml(row.conductor || "—")}</td>
+            <td>${escapeHtml(row.guardian || "—")}</td>
+          </tr>
+        `
+      )
+      .join("");
+
+    syncTrainEditInputs();
+  }
+
+  function bindTrainRealtime() {
+    if (trainRealtimeBound || !configured() || !supabase?.channel) return;
+    trainRealtimeBound = true;
+    supabase
+      .channel("train-schedule-changes")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "train_schedule" },
+        () => loadTrainSchedule(currentTrainNo)
+      )
+      .subscribe();
+  }
+
+  async function initTrainAdminForm() {
+    const form = $("train-edit-form");
+    if (!form || !supabase?.auth) return;
+
+    const { data } = await supabase.auth.getSession();
+    if (!data?.session && !adminSession) return;
+
+    form.hidden = false;
+    $("train-edit-no")?.addEventListener("change", async (e) => {
+      await loadTrainSchedule(Number(e.target.value));
+    });
+    $("train-edit-day")?.addEventListener("change", syncTrainEditInputs);
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const statusEl = $("train-edit-status");
+      const trainNo = Number($("train-edit-no").value);
+      const dayOrder = Number($("train-edit-day").value);
+      const conductor = $("train-edit-conductor").value.trim();
+      const guardian = $("train-edit-guardian").value.trim();
+
+      const { error } = await supabase
+        .from("train_schedule")
+        .update({ conductor, guardian, updated_at: new Date().toISOString() })
+        .eq("train_no", trainNo)
+        .eq("day_order", dayOrder);
+
+      if (statusEl) {
+        statusEl.textContent = error ? `خطأ: ${error.message}` : "تم حفظ التعديل بنجاح.";
+      }
+
+      if (!error) {
+        await loadTrainSchedule(trainNo);
+      }
+    });
+  }
+
+  document.querySelectorAll(".train-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".train-tab").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      const trainNo = Number(btn.dataset.train);
+      const editTrainSelect = $("train-edit-no");
+      if (editTrainSelect) editTrainSelect.value = String(trainNo);
+      loadTrainSchedule(trainNo);
+    });
+  });
   setInterval(updateCountdown, 1000);
 })();
