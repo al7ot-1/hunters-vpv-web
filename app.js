@@ -606,42 +606,56 @@ if (configured() && window.supabase) {
     if (guardianInput) guardianInput.value = row?.guardian || "";
   }
 
-  async function loadTrainSchedule(trainNo = currentTrainNo) {
-    currentTrainNo = trainNo;
-    const tbody = $("train-schedule-body");
-    if (!tbody || !configured() || !supabase) return;
+async function loadTrainSchedule(trainNo = currentTrainNo) {
+  currentTrainNo = trainNo;
+  const tbody = $("train-schedule-body");
+  if (!tbody) return;
 
-    const { data, error } = await supabase
-      .from("train_schedule")
-      .select("train_no, day_order, day_name, conductor, guardian")
-      .eq("train_no", trainNo)
-      .order("day_order", { ascending: true });
+  const client = supabase || (configured() && window.supabase
+    ? window.supabase.createClient(window.VPV_CONFIG.SUPABASE_URL, window.VPV_CONFIG.SUPABASE_ANON_KEY)
+    : null);
 
-    if (error) {
-      tbody.innerHTML = `<tr><td colspan="4">تعذر تحميل جدول القطار</td></tr>`;
-      return;
-    }
-
-    trainRowsCache = [
-      ...trainRowsCache.filter((r) => Number(r.train_no) !== Number(trainNo)),
-      ...(data || []),
-    ];
-
-    tbody.innerHTML = (data || [])
-      .map(
-        (row) => `
-          <tr>
-            <td>${row.day_order}</td>
-            <td>${escapeHtml(row.day_name)}</td>
-            <td>${escapeHtml(row.conductor || "—")}</td>
-            <td>${escapeHtml(row.guardian || "—")}</td>
-          </tr>
-        `
-      )
-      .join("");
-
-    syncTrainEditInputs();
+  if (!client) {
+    tbody.innerHTML = `<tr><td colspan="4">تعذر تهيئة الاتصال بقاعدة البيانات</td></tr>`;
+    return;
   }
+
+  const { data, error } = await client
+    .from("train_schedule")
+    .select("train_no, day_order, day_name, conductor, guardian")
+    .eq("train_no", trainNo)
+    .order("day_order", { ascending: true });
+
+  if (error) {
+    tbody.innerHTML = `<tr><td colspan="4">خطأ في التحميل: ${escapeHtml(error.message)}</td></tr>`;
+    return;
+  }
+
+  if (!data || !data.length) {
+    tbody.innerHTML = `<tr><td colspan="4">لا توجد بيانات لهذا القطار</td></tr>`;
+    return;
+  }
+
+  trainRowsCache = [
+    ...trainRowsCache.filter((r) => Number(r.train_no) !== Number(trainNo)),
+    ...data,
+  ];
+
+  tbody.innerHTML = data
+    .map(
+      (row) => `
+        <tr>
+          <td>${row.day_order}</td>
+          <td>${escapeHtml(row.day_name)}</td>
+          <td>${escapeHtml(row.conductor || "—")}</td>
+          <td>${escapeHtml(row.guardian || "—")}</td>
+        </tr>
+      `
+    )
+    .join("");
+
+  syncTrainEditInputs();
+}
 
   function bindTrainRealtime() {
     if (trainRealtimeBound || !configured() || !supabase?.channel) return;
