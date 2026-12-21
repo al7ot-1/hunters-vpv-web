@@ -582,7 +582,6 @@ if (configured() && window.supabase) {
     loadTrainSchedule(currentTrainNo);
     bindTrainRealtime();
     subscribeRealtime();
-  }
   } else {
     updateEventDisplay();
     renderRegistrations();
