@@ -258,4 +258,482 @@
     if (!rowEl) return;
     const name = rowEl.querySelector(".lb-edit-name")?.value.trim();
     const points = Number(rowEl.querySelector(".lb-edit-points")?.value);
-    if (!name || !Number.
+    if (!name || !Number.isFinite(points)) {
+      $("admin-message").textContent = "تأكد من الاسم والرقم.";
+      return;
+    }
+    const { error } = await supabase
+      .from("season7_leaderboard")
+      .update({ name, points, updated_at: new Date().toISOString() })
+      .eq("id", id);
+    if (error) {
+      $("admin-message").textContent = "تعذر التعديل: " + error.message;
+      return;
+    }
+    $("admin-message").textContent = "تم حفظ التعديل.";
+    await loadLeaderboard();
+  };
+
+  window.deleteLeaderboardRow = async function deleteLeaderboardRow(id) {
+    if (!adminSession || !supabase) return;
+    const { error } = await supabase.from("season7_leaderboard").delete().eq("id", id);
+    if (error) {
+      $("admin-message").textContent = "تعذر الحذف: " + error.message;
+      return;
+    }
+    $("admin-message").textContent = "تم حذف اللاعب.";
+    await loadLeaderboard();
+  };
+
+  async function addLeaderboardPlayer() {
+    if (!adminSession || !supabase) {
+      $("admin-message").textContent = "سجّل الدخول كمشرف أولاً.";
+      return;
+    }
+    const name = $("lb-admin-name")?.value.trim();
+    const points = Number($("lb-admin-points")?.value);
+    if (!name || !Number.isFinite(points)) {
+      $("admin-message").textContent = "أدخل اسم اللاعب والرقم.";
+      return;
+    }
+    const { error } = await supabase.from("season7_leaderboard").insert({
+      category: "players",
+      name,
+      sub_label: "",
+      points,
+      updated_at: new Date().toISOString()
+    });
+    if (error) {
+      $("admin-message").textContent = "تعذر الإضافة: " + error.message;
+      return;
+    }
+    $("lb-admin-name").value = "";
+    $("lb-admin-points").value = "";
+    $("admin-message").textContent = "تمت إضافة اللاعب.";
+    await loadLeaderboard();
+  }
+
+  function renderLeaderboard() {
+    const listEl = $("lbList");
+    const pinnedEl = $("lbPinned");
+    const btnMore = $("lbToggleMore");
+    if (!listEl) return;
+
+    const q = ($("lbSearch")?.value || "").trim().toLowerCase();
+    const ranked = lbRows.map((row, idx) => ({ ...row, rank: idx + 1 }));
+    const filtered = q ? ranked.filter((r) => (r.name || "").toLowerCase().includes(q)) : ranked;
+    const visible = lbShowAll || q ? filtered : filtered.slice(0, LB_LIMIT);
+
+    listEl.innerHTML = visible.length
+      ? visible.map((r) => renderLbRow(r, r.rank)).join("")
+      : '<p class="lb-sub">لا توجد بيانات في ترتيب الموسم 7 بعد.</p>';
+
+    const me = ranked.find((r) => /al7ot1/i.test(r.name || ""));
+    if (pinnedEl) {
+      pinnedEl.innerHTML = me
+        ? `<div class="lb-sub" style="margin-bottom:6px;">ترتيبك المثبّت</div>${renderLbRow(me, me.rank, true)}`
+        : "";
+    }
+
+    if (btnMore) {
+      const hasMore = !q && filtered.length > LB_LIMIT;
+      btnMore.hidden = !hasMore;
+      btnMore.textContent = lbShowAll ? "إظهار أول 50 فقط" : `عرض الكل (${filtered.length})`;
+    }
+    renderAdminLeaderboard();
+  }
+
+  async function loadLeaderboard() {
+    if (!configured() || !supabase) { lbRows = []; renderLeaderboard(); return; }
+    const { data, error } = await supabase
+      .from("season7_leaderboard")
+      .select("id, category, name, sub_label, points")
+      .eq("category", "players")
+      .order("points", { ascending: false });
+    if (error) { console.error("Leaderboard error:", error); return; }
+    lbRows = data || [];
+    renderLeaderboard();
+  }
+
+  function updateRegistrationState() {
+    const open = !!settings.registration_open;
+    if ($("registration-state")) $("registration-state").textContent = open ? "التسجيل مفتوح" : "التسجيل مغلق";
+    if ($("submit-button")) {
+      $("submit-button").disabled = !open;
+      $("submit-button").textContent = open ? "سجّلني" : "التسجيل مغلق";
+    }
+    if ($("admin-registration-status")) $("admin-registration-status").textContent = open ? "مفتوح" : "مغلق";
+    if ($("toggle-registration")) $("toggle-registration").textContent = open ? "قفل التسجيل" : "فتح التسجيل";
+    if (!open) showNotice("التسجيل مغلق حالياً من قِبل المشرف.", "error");
+    else if (configured()) showNotice("التسجيل متاح — اختر فريقك وأكمل بياناتك.");
+  }
+
+  async function loadData() {
+    if (!configured() || !supabase) {
+      registrations = [];
+      renderRegistrations();
+      showNotice("الموقع جاهز للتجربة محلياً. لإظهار التسجيلات للجميع، أكمل إعداد Supabase في config.js.", "");
+      return;
+    }
+    const [regRes, settingsRes] = await Promise.all([
+      supabase.from("registrations").select("id,player_name,power_name,team,force,created_at").order("created_at", { ascending: true }),
+      supabase.from("settings").select("*").eq("id", 1).maybeSingle()
+    ]);
+    if (regRes.error) showNotice("تعذر تحميل المسجلين: " + regRes.error.message, "error");
+    else registrations = regRes.data || [];
+    if (settingsRes.data) settings = { ...settings, ...settingsRes.data };
+    renderRegistrations();
+    updateEventDisplay();
+    updateRegistrationState();
+  }
+
+  async function registerPlayer(event) {
+    event.preventDefault();
+    if (!configured() || !supabase) {
+      showNotice("التسجيل المشترك غير مفعّل بعد. اربط Supabase أولاً باتباع ملف README.", "error");
+      return;
+    }
+    if (!settings.registration_open) return showNotice("التسجيل مغلق حالياً.", "error");
+    const playerName = $("player-name").value.trim();
+    const powerName = $("player-power").value.trim();
+    if (!playerName || !powerName || !selectedForce) {
+      showNotice("أكمل اسمك وقوتك واختر نوع القوات قبل التسجيل.", "error");
+      return;
+    }
+    const TEAM_LIMIT = 20;
+    if (selectedTeam === "A" || selectedTeam === "B") {
+      const currentTeamCount = registrations.filter(r => r.team === selectedTeam).length;
+      if (currentTeamCount >= TEAM_LIMIT) {
+        showNotice(`اكتمل العدد في ${teamNames[selectedTeam]} (الحد الأقصى ${TEAM_LIMIT} لاعبين). يمكنك التسجيل في الاحتياط.`, "error");
+        return;
+      }
+    }
+    const button = $("submit-button");
+    button.disabled = true; button.textContent = "جارٍ التسجيل...";
+    const { error } = await supabase.from("registrations").insert({
+      player_name: playerName, power_name: powerName, team: selectedTeam, force: selectedForce
+    });
+    button.disabled = !settings.registration_open; button.textContent = settings.registration_open ? "سجّلني" : "التسجيل مغلق";
+    if (error) {
+      const msg = error.code === "23505" ? "هذا الاسم مسجل مسبقاً. استخدم اسماً آخر أو تواصل مع المشرف." : error.message;
+      showNotice("لم يتم التسجيل: " + msg, "error");
+      return;
+    }
+    $("registration-form").reset();
+    setForce("");
+    showNotice("تم تسجيلك بنجاح! بالتوفيق في المعركة.", "success");
+    await loadData();
+  }
+
+  function subscribeRealtime() {
+    if (!supabase || realtimeChannel) return;
+    realtimeChannel = supabase.channel("vpv-live-updates")
+      .on("postgres_changes", { event: "*", schema: "public", table: "registrations" }, loadData)
+      .on("postgres_changes", { event: "*", schema: "public", table: "settings" }, loadData)
+      .on("postgres_changes", { event: "*", schema: "public", table: "season7_leaderboard" }, loadLeaderboard)
+      .subscribe();
+  }
+
+  function openAdmin() {
+    $("admin-message").textContent = "";
+    $("admin-dialog").showModal();
+    updateAdminView();
+  }
+
+  function updateAdminView() {
+    $("admin-login-view").hidden = adminSession;
+    $("admin-controls-view").hidden = !adminSession;
+    if (adminSession) {
+      $("admin-event-date").value = settings.battle_date ? formatDate(settings.battle_date) : formatDate(settings.event_at);
+      $("admin-start-time").value = getStartTimeValue();
+      $("admin-end-time").value = getEndTimeValue();
+    }
+    renderAdminLeaderboard();
+  }
+
+  async function adminLogin() {
+    if (!configured() || !supabase) {
+      $("admin-message").textContent = "أكمل إعداد Supabase أولاً.";
+      return;
+    }
+    const email = $("admin-email").value.trim();
+    const password = $("admin-password").value;
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) { $("admin-message").textContent = "تعذر الدخول: " + error.message; return; }
+    adminSession = true;
+    updateAdminView();
+    renderRegistrations();
+    initTrainAdminForm();
+    $("admin-message").textContent = "تم تسجيل الدخول.";
+  }
+
+  async function toggleRegistration() {
+    const next = !settings.registration_open;
+    const { error } = await supabase.from("settings").update({ registration_open: next }).eq("id", 1);
+    if (error) { $("admin-message").textContent = "تعذر تحديث الحالة: " + error.message; return; }
+    settings.registration_open = next;
+    updateRegistrationState();
+    $("admin-message").textContent = next ? "تم فتح التسجيل." : "تم قفل التسجيل.";
+  }
+
+  async function saveEvent() {
+    const date = $("admin-event-date").value;
+    const start = $("admin-start-time").value;
+    const end = $("admin-end-time").value;
+    if (!date || !start || !end) { $("admin-message").textContent = "أدخل التاريخ ووقتي البداية والنهاية."; return; }
+    const eventAt = new Date(`${date}T${start}:00+03:00`).toISOString();
+    const eventEnd = new Date(`${date}T${end}:00+03:00`).toISOString();
+    if (new Date(eventEnd) <= new Date(eventAt)) { $("admin-message").textContent = "وقت النهاية يجب أن يكون بعد البداية."; return; }
+    const battleTime = `${start} – ${end}`;
+    const payload = { battle_date: date, battle_time: battleTime };
+    const { error } = await supabase.from("settings").update(payload).eq("id", 1);
+    if (error) { $("admin-message").textContent = "تعذر حفظ الموعد: " + error.message; return; }
+    settings.battle_date = date;
+    settings.battle_time = battleTime;
+    settings.event_at = eventAt;
+    settings.event_end = eventEnd;
+    updateEventDisplay();
+    $("admin-message").textContent = "تم حفظ الموعد.";
+  }
+
+  async function adminLogout() {
+    if (supabase) await supabase.auth.signOut();
+    adminSession = false;
+    updateAdminView();
+    renderRegistrations();
+    const form = $("train-edit-form");
+    if (form) form.hidden = true;
+    $("admin-message").textContent = "تم تسجيل الخروج.";
+  }
+
+  window.deletePlayer = async function deletePlayer(id) {
+    if (!adminSession || !id || !supabase) return;
+    const { error } = await supabase
+      .from("registrations")
+      .delete()
+      .eq("id", id);
+
+    if (error) {
+      alert("تعذر حذف اللاعب: " + error.message);
+      return;
+    }
+
+    registrations = registrations.filter(r => String(r.id) !== String(id));
+    renderRegistrations();
+  };
+
+  async function resetRegistrations() {
+    if (!adminSession || !supabase) {
+      $("admin-message").textContent = "سجّل الدخول كمشرف أولاً.";
+      return;
+    }
+
+    const firstConfirm = confirm(
+      "هل أنت متأكد من تصفير قائمة المسجلين بالكامل بعد انتهاء المعركة؟"
+    );
+    if (!firstConfirm) return;
+
+    const code = prompt('اكتب كلمة "تصفير" لتأكيد حذف جميع المسجلين:');
+    if (code !== "تصفير") {
+      $("admin-message").textContent = "تم إلغاء التصفير.";
+      return;
+    }
+
+    const btn = $("reset-registrations-btn");
+    if (btn) btn.disabled = true;
+
+    const { error } = await supabase
+      .from("registrations")
+      .delete()
+      .not("id", "is", null);
+
+    if (btn) btn.disabled = false;
+
+    if (error) {
+      $("admin-message").textContent = "تعذر تصفير القائمة: " + error.message;
+      return;
+    }
+
+    registrations = [];
+    renderRegistrations();
+    $("admin-message").textContent = "تم تصفير قائمة المسجلين بنجاح.";
+  }
+
+  // --- جدول قطار التحالف (train_schedule) ---
+  function syncTrainEditInputs() {
+    const trainNo = Number($("train-edit-no")?.value || currentTrainNo);
+    const dayOrder = Number($("train-edit-day")?.value || 1);
+    const row = trainRowsCache.find(
+      (r) => Number(r.train_no) === trainNo && Number(r.day_order) === dayOrder
+    );
+
+    const conductorInput = $("train-edit-conductor");
+    const guardianInput = $("train-edit-guardian");
+    if (conductorInput) conductorInput.value = row?.conductor || "";
+    if (guardianInput) guardianInput.value = row?.guardian || "";
+  }
+
+  async function loadTrainSchedule(trainNo = currentTrainNo) {
+    currentTrainNo = trainNo;
+    const tbody = $("train-schedule-body");
+    if (!tbody) return;
+
+    try {
+      const client = supabase || (configured() && window.supabase
+        ? window.supabase.createClient(window.VPV_CONFIG.SUPABASE_URL, window.VPV_CONFIG.SUPABASE_ANON_KEY)
+        : null);
+
+      if (!client) {
+        tbody.innerHTML = `<tr><td colspan="4">تعذر تهيئة الاتصال بقاعدة البيانات</td></tr>`;
+        return;
+      }
+
+      const { data, error } = await client
+        .from("train_schedule")
+        .select("train_no, day_order, day_name, conductor, guardian")
+        .eq("train_no", trainNo)
+        .order("day_order", { ascending: true });
+
+      if (error) {
+        tbody.innerHTML = `<tr><td colspan="4">خطأ في التحميل: ${escapeHtml(error.message)}</td></tr>`;
+        return;
+      }
+
+      if (!data || !data.length) {
+        tbody.innerHTML = `<tr><td colspan="4">لا توجد بيانات لهذا القطار</td></tr>`;
+        return;
+      }
+
+      trainRowsCache = [
+        ...trainRowsCache.filter((r) => Number(r.train_no) !== Number(trainNo)),
+        ...data,
+      ];
+
+      tbody.innerHTML = data
+        .map(
+          (row) => `
+            <tr>
+              <td>${row.day_order}</td>
+              <td>${escapeHtml(row.day_name)}</td>
+              <td>${escapeHtml(row.conductor || "—")}</td>
+              <td>${escapeHtml(row.guardian || "—")}</td>
+            </tr>
+          `
+        )
+        .join("");
+
+      syncTrainEditInputs();
+    } catch (err) {
+      tbody.innerHTML = `<tr><td colspan="4">خطأ غير متوقع: ${escapeHtml(err?.message || String(err))}</td></tr>`;
+    }
+  }
+
+  function bindTrainRealtime() {
+    if (trainRealtimeBound || !configured() || !supabase?.channel) return;
+    trainRealtimeBound = true;
+    supabase
+      .channel("train-schedule-changes")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "train_schedule" },
+        () => loadTrainSchedule(currentTrainNo)
+      )
+      .subscribe();
+  }
+
+  async function initTrainAdminForm() {
+    const form = $("train-edit-form");
+    if (!form || !supabase?.auth) return;
+
+    const { data } = await supabase.auth.getSession();
+    if (!data?.session && !adminSession) {
+      form.hidden = true;
+      return;
+    }
+
+    form.hidden = false;
+    syncTrainEditInputs();
+
+    if (!form.dataset.bound) {
+      form.dataset.bound = "1";
+      $("train-edit-no")?.addEventListener("change", async (e) => {
+        await loadTrainSchedule(Number(e.target.value));
+      });
+      $("train-edit-day")?.addEventListener("change", syncTrainEditInputs);
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const statusEl = $("train-edit-status");
+        const trainNo = Number($("train-edit-no").value);
+        const dayOrder = Number($("train-edit-day").value);
+        const conductor = $("train-edit-conductor").value.trim();
+        const guardian = $("train-edit-guardian").value.trim();
+
+        const { error } = await supabase
+          .from("train_schedule")
+          .update({ conductor, guardian, updated_at: new Date().toISOString() })
+          .eq("train_no", trainNo)
+          .eq("day_order", dayOrder);
+
+        if (statusEl) {
+          statusEl.textContent = error ? `خطأ: ${error.message}` : "تم حفظ التعديل بنجاح.";
+        }
+
+        if (!error) {
+          await loadTrainSchedule(trainNo);
+        }
+      });
+    }
+  }
+
+  $("copyRosterBtn")?.addEventListener("click", copyRoster);
+  $("reset-registrations-btn")?.addEventListener("click", resetRegistrations);
+  document.querySelectorAll(".team-option").forEach(btn => btn.addEventListener("click", () => setTeam(btn.dataset.team)));
+  document.querySelectorAll(".force-option").forEach(btn => btn.addEventListener("click", () => setForce(btn.dataset.force)));
+  $("registration-form")?.addEventListener("submit", registerPlayer);
+  $("admin-open")?.addEventListener("click", openAdmin);
+  $("admin-login")?.addEventListener("click", adminLogin);
+  $("toggle-registration")?.addEventListener("click", toggleRegistration);
+  $("save-event")?.addEventListener("click", saveEvent);
+  $("admin-logout")?.addEventListener("click", adminLogout);
+
+  $("lb-admin-add")?.addEventListener("click", addLeaderboardPlayer);
+  $("lbSearch")?.addEventListener("input", renderLeaderboard);
+  $("lbToggleMore")?.addEventListener("click", () => {
+    lbShowAll = !lbShowAll;
+    renderLeaderboard();
+  });
+
+  document.querySelectorAll(".train-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".train-tab").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      const trainNo = Number(btn.dataset.train);
+      const editTrainSelect = $("train-edit-no");
+      if (editTrainSelect) editTrainSelect.value = String(trainNo);
+      loadTrainSchedule(trainNo);
+    });
+  });
+
+  if (configured() && window.supabase) {
+    supabase = window.supabase.createClient(window.VPV_CONFIG.SUPABASE_URL, window.VPV_CONFIG.SUPABASE_ANON_KEY);
+    supabase.auth.getSession().then(({ data }) => {
+      adminSession = !!data.session;
+      renderRegistrations();
+      renderAdminLeaderboard();
+      initTrainAdminForm();
+    });
+    loadData();
+    loadLeaderboard();
+    loadTrainSchedule(currentTrainNo);
+    bindTrainRealtime();
+    subscribeRealtime();
+  } else {
+    updateEventDisplay();
+    renderRegistrations();
+    renderLeaderboard();
+    showNotice("نسخة معاينة: أكمل ربط Supabase لتفعيل التسجيل المشترك ولوحة المشرف.");
+  }
+
+  setInterval(updateCountdown, 1000);
+})();
