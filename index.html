@@ -135,7 +135,60 @@
 
         <button type="button" id="lbToggleMore" class="lb-more" hidden>عرض الكل</button>
       </section>
+<section id="train-schedule" class="train-section" dir="rtl">
+  <div class="train-bg-overlay"></div>
+  <div class="train-content">
+    <div class="train-header">
+      <div>
+        <h2>جدول قطار التحالف</h2>
+        <p class="train-subtitle">القائد والملاك الحارس لكل يوم من أيام الأسبوع</p>
+      </div>
+      <div class="train-tabs" role="tablist">
+        <button type="button" class="train-tab active" data-train="1">القطار الأول · 5:00 م</button>
+        <button type="button" class="train-tab" data-train="2">القطار الثاني · 9:00 م</button>
+      </div>
+    </div>
 
+    <div class="train-table-wrap">
+      <table class="train-table">
+        <thead>
+          <tr>
+            <th>رقم</th>
+            <th>اليوم</th>
+            <th>القائد</th>
+            <th>الملاك الحارس</th>
+          </tr>
+        </thead>
+        <tbody id="train-schedule-body">
+          <tr><td colspan="4">جاري التحميل...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <form id="train-edit-form" class="train-edit-form" hidden>
+      <h3>تعديل صف في الجدول</h3>
+      <div class="train-edit-grid">
+        <select id="train-edit-no" aria-label="رقم القطار">
+          <option value="1">القطار الأول (5:00 م)</option>
+          <option value="2">القطار الثاني (9:00 م)</option>
+        </select>
+        <select id="train-edit-day" aria-label="اليوم">
+          <option value="1">1 - الاثنين</option>
+          <option value="2">2 - الثلاثاء</option>
+          <option value="3">3 - الأربعاء</option>
+          <option value="4">4 - الخميس</option>
+          <option value="5">5 - الجمعة</option>
+          <option value="6">6 - السبت</option>
+          <option value="7">7 - الأحد</option>
+        </select>
+        <input id="train-edit-conductor" type="text" placeholder="اسم القائد" />
+        <input id="train-edit-guardian" type="text" placeholder="اسم الملاك الحارس" />
+        <button type="submit" class="train-save-btn">حفظ التعديل</button>
+      </div>
+      <p id="train-edit-status" class="train-edit-status"></p>
+    </form>
+  </div>
+</section>
       <footer class="admin-footer">
         <button type="button" class="admin-link" id="admin-open">للمشرفين: دخول</button>
         <span>·</span>
