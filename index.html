@@ -1,15 +1,15 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#29204f">
-  <meta name="description" content="VpV WEP - بوابة التحالف والفعاليات">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#29204f" />
+  <meta name="description" content="VpV WEP - بوابة التحالف والفعاليات" />
   <title>VpV WEP</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <script defer src="app.js"></script>
@@ -59,269 +59,290 @@
           <h2 id="team-heading">اختر الفريق</h2>
         </div>
         <div class="team-picker" id="team-picker">
-          <button class="team-option selected" type="button" data-team="A" aria-pressed="true">
-            <strong class="team-count" id="pick-count-A">0</strong><span>فريق A</span>
+          <button type="button" class="team-option selected" data-team="A" aria-pressed="true">
+            <span class="team-badge">A</span>
+            <span class="team-name">فريق A</span>
+            <span class="team-count" id="pick-count-A">0</span>
           </button>
-          <button class="team-option" type="button" data-team="B" aria-pressed="false">
-            <strong class="team-count" id="pick-count-B">0</strong><span>فريق B</span>
+          <button type="button" class="team-option" data-team="B" aria-pressed="false">
+            <span class="team-badge">B</span>
+            <span class="team-name">فريق B</span>
+            <span class="team-count" id="pick-count-B">0</span>
           </button>
-          <button class="team-option" type="button" data-team="reserve" aria-pressed="false">
-            <strong class="team-count" id="pick-count-reserve">0</strong><span>احتياط</span>
+          <button type="button" class="team-option" data-team="reserve" aria-pressed="false">
+            <span class="team-badge">R</span>
+            <span class="team-name">احتياط</span>
+            <span class="team-count" id="pick-count-reserve">0</span>
           </button>
         </div>
       </section>
 
-      <section class="section-block" aria-labelledby="details-heading">
+      <section class="section-block" aria-labelledby="form-heading">
         <div class="section-heading">
           <span class="step-number">2</span>
-          <h2 id="details-heading">بياناتك</h2>
+          <h2 id="form-heading">بياناتك</h2>
         </div>
-        <form id="registration-form" class="registration-card">
-          <label class="field-label" for="player-name">اسمك في اللعبة</label>
-          <input id="player-name" name="player-name" type="text" maxlength="32" autocomplete="nickname" placeholder="اكتب اسمك في اللعبة" required>
-          <label class="field-label" for="player-power">قوتك</label>
-          <input id="player-power" name="player-power" type="text" maxlength="40" placeholder="اكتب اسم قوتك أو الكلان" required>
-
-          <div class="field-label force-title">اختر نوع قواتك</div>
-          <div class="force-picker" id="force-picker">
-            <button class="force-option force-tank" type="button" data-force="tank" aria-pressed="false">
-              <span class="force-icon">▰</span><span>دبابة</span>
-            </button>
-            <button class="force-option force-air" type="button" data-force="air" aria-pressed="false">
-              <span class="force-icon">✈</span><span>طائرة</span>
-            </button>
-            <button class="force-option force-rocket" type="button" data-force="rocket" aria-pressed="false">
-              <span class="force-icon">◆</span><span>صاروخ</span>
-            </button>
+        <form id="registration-form" class="reg-form" novalidate>
+          <div class="field-grid">
+            <label class="field">
+              <span>اسمك في اللعبة</span>
+              <input id="player-name" name="player_name" type="text" maxlength="40" required placeholder="اكتب اسمك في اللعبة" />
+            </label>
+            <label class="field">
+              <span>قوتك</span>
+              <input id="player-power" name="power_name" type="text" maxlength="40" required placeholder="اكتب اسم قوتك أو الكلان" />
+            </label>
           </div>
-          <button class="submit-button" id="submit-button" type="submit">سجّلني</button>
-          <p class="form-hint" id="form-hint">تأكد من بياناتك قبل التسجيل. لا يمكن تكرار اسم اللاعب.</p>
+
+          <div class="field">
+            <span>اختر نوع قواتك</span>
+            <div class="force-picker" role="group" aria-label="نوع القوات">
+              <button type="button" class="force-option" data-force="tank" aria-pressed="false">
+                <span class="force-icon">▰</span>
+                <span>دبابة</span>
+              </button>
+              <button type="button" class="force-option" data-force="air" aria-pressed="false">
+                <span class="force-icon">✈</span>
+                <span>طائرة</span>
+              </button>
+              <button type="button" class="force-option" data-force="rocket" aria-pressed="false">
+                <span class="force-icon">◆</span>
+                <span>صاروخ</span>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" id="submit-button" class="primary-button">سجّلني</button>
+          <p class="form-note">تأكد من بياناتك قبل التسجيل. لا يمكن تكرار اسم اللاعب.</p>
         </form>
       </section>
-<section id="desert-plan" class="card">
-  <div class="section-head">
-    <h2>🏜️ خطة الصحراء</h2>
-    <p>توزيع اللاعبين على المباني</p>
-  </div>
 
-  <div class="desert-map" style="background-image: url('desert-plan.jpg');">
-    <button type="button" class="building-slot" data-slot="nuclear_well" style="top: 23%; left: 50%;">
-      <span class="slot-title">البئر النووي</span>
-      <strong class="slot-assignees" id="slot-nuclear_well">—</strong>
-    </button>
+      <section id="desert-plan" class="card">
+        <div class="section-head">
+          <h2>🏜️ خطة الصحراء</h2>
+          <p>توزيع اللاعبين على المباني</p>
+        </div>
 
-    <button type="button" class="building-slot" data-slot="arsenal" style="top: 66%; left: 36%;">
-      <span class="slot-title">الترسانة</span>
-      <strong class="slot-assignees" id="slot-arsenal">—</strong>
-    </button>
+        <div class="desert-map" style="background-image: url('desert-plan.jpg');">
+          <button type="button" class="building-slot nuclear-slot" data-slot="nuclear_well" style="top: 23%; left: 50%;">
+            <span class="slot-title">البئر النووي</span>
+            <span class="slot-time" id="slot-time-nuclear_well"></span>
+            <strong class="slot-assignees" id="slot-nuclear_well">—</strong>
+          </button>
 
-    <button type="button" class="building-slot" data-slot="mercenary_factory" style="top: 66%; left: 63%;">
-      <span class="slot-title">مصنع المرتزقة</span>
-      <strong class="slot-assignees" id="slot-mercenary_factory">—</strong>
-    </button>
+          <button type="button" class="building-slot" data-slot="arsenal" style="top: 66%; left: 36%;">
+            <span class="slot-title">الترسانة</span>
+            <strong class="slot-assignees" id="slot-arsenal">—</strong>
+          </button>
 
-    <button type="button" class="building-slot small" data-slot="info_center" style="top: 16%; left: 16%;">
-      <span class="slot-title">مركز المعلومات</span>
-      <strong class="slot-assignees" id="slot-info_center">—</strong>
-    </button>
+          <button type="button" class="building-slot" data-slot="mercenary_factory" style="top: 66%; left: 63%;">
+            <span class="slot-title">مصنع المرتزقة</span>
+            <strong class="slot-assignees" id="slot-mercenary_factory">—</strong>
+          </button>
 
-    <button type="button" class="building-slot small" data-slot="oil_refinery_l" style="top: 36%; left: 16%;">
-      <span class="slot-title">مصفاة النفط</span>
-      <strong class="slot-assignees" id="slot-oil_refinery_l">—</strong>
-    </button>
+          <button type="button" class="building-slot small" data-slot="info_center" style="top: 16%; left: 16%;">
+            <span class="slot-title">مركز المعلومات</span>
+            <strong class="slot-assignees" id="slot-info_center">—</strong>
+          </button>
 
-    <button type="button" class="building-slot small" data-slot="hospital_l1" style="top: 59%; left: 16%;">
-      <span class="slot-title">المستشفى الميداني</span>
-      <strong class="slot-assignees" id="slot-hospital_l1">—</strong>
-    </button>
+          <button type="button" class="building-slot small" data-slot="oil_refinery_l" style="top: 36%; left: 16%;">
+            <span class="slot-title">مصفاة النفط</span>
+            <strong class="slot-assignees" id="slot-oil_refinery_l">—</strong>
+          </button>
 
-    <button type="button" class="building-slot small" data-slot="hospital_l2" style="top: 81%; left: 16%;">
-      <span class="slot-title">المستشفى الميداني</span>
-      <strong class="slot-assignees" id="slot-hospital_l2">—</strong>
-    </button>
+          <button type="button" class="building-slot small" data-slot="hospital_l1" style="top: 59%; left: 16%;">
+            <span class="slot-title">المستشفى الميداني</span>
+            <strong class="slot-assignees" id="slot-hospital_l1">—</strong>
+          </button>
 
-    <button type="button" class="building-slot small" data-slot="hospital_r1" style="top: 16%; left: 84%;">
-      <span class="slot-title">المستشفى الميداني</span>
-      <strong class="slot-assignees" id="slot-hospital_r1">—</strong>
-    </button>
+          <button type="button" class="building-slot small" data-slot="hospital_l2" style="top: 81%; left: 16%;">
+            <span class="slot-title">المستشفى الميداني</span>
+            <strong class="slot-assignees" id="slot-hospital_l2">—</strong>
+          </button>
 
-    <button type="button" class="building-slot small" data-slot="hospital_r2" style="top: 39%; left: 84%;">
-      <span class="slot-title">المستشفى الميداني</span>
-      <strong class="slot-assignees" id="slot-hospital_r2">—</strong>
-    </button>
+          <button type="button" class="building-slot small" data-slot="hospital_r1" style="top: 16%; left: 84%;">
+            <span class="slot-title">المستشفى الميداني</span>
+            <strong class="slot-assignees" id="slot-hospital_r1">—</strong>
+          </button>
 
-    <button type="button" class="building-slot small" data-slot="oil_refinery_r" style="top: 62%; left: 84%;">
-      <span class="slot-title">مصفاة النفط</span>
-      <strong class="slot-assignees" id="slot-oil_refinery_r">—</strong>
-    </button>
+          <button type="button" class="building-slot small" data-slot="hospital_r2" style="top: 39%; left: 84%;">
+            <span class="slot-title">المستشفى الميداني</span>
+            <strong class="slot-assignees" id="slot-hospital_r2">—</strong>
+          </button>
 
-    <button type="button" class="building-slot small" data-slot="tech_center" style="top: 82%; left: 84%;">
-      <span class="slot-title">مركز التقنية</span>
-      <strong class="slot-assignees" id="slot-tech_center">—</strong>
-    </button>
-  </div>
+          <button type="button" class="building-slot small" data-slot="oil_refinery_r" style="top: 62%; left: 84%;">
+            <span class="slot-title">مصفاة النفط</span>
+            <strong class="slot-assignees" id="slot-oil_refinery_r">—</strong>
+          </button>
 
-  <form id="desert-edit-form" class="admin-inline-form" hidden>
-    <select id="desert-slot-select">
-      <option value="nuclear_well">البئر النووي</option>
-      <option value="arsenal">الترسانة</option>
-      <option value="mercenary_factory">مصنع المرتزقة</option>
-      <option value="info_center">مركز المعلومات (يسار)</option>
-      <option value="oil_refinery_l">مصفاة النفط (يسار)</option>
-      <option value="hospital_l1">المستشفى الميداني (يسار 1)</option>
-      <option value="hospital_l2">المستشفى الميداني (يسار 2)</option>
-      <option value="hospital_r1">المستشفى الميداني (يمين 1)</option>
-      <option value="hospital_r2">المستشفى الميداني (يمين 2)</option>
-      <option value="oil_refinery_r">مصفاة النفط (يمين)</option>
-      <option value="tech_center">مركز التقنية (يمين)</option>
-    </select>
-    <input type="text" id="desert-assignees-input" placeholder="اكتب الأسماء (مثال: al7ot1, DRAGONSTONE)" />
-    <button type="submit">حفظ المبنى</button>
-    <span id="desert-edit-status"></span>
-  </form>
-</section>
+          <button type="button" class="building-slot small" data-slot="tech_center" style="top: 82%; left: 84%;">
+            <span class="slot-title">مركز التقنية</span>
+            <strong class="slot-assignees" id="slot-tech_center">—</strong>
+          </button>
+        </div>
+
+        <form id="desert-edit-form" class="admin-inline-form" hidden>
+          <select id="desert-slot-select">
+            <option value="nuclear_well">البئر النووي</option>
+            <option value="arsenal">الترسانة</option>
+            <option value="mercenary_factory">مصنع المرتزقة</option>
+            <option value="info_center">مركز المعلومات (يسار)</option>
+            <option value="oil_refinery_l">مصفاة النفط (يسار)</option>
+            <option value="hospital_l1">المستشفى الميداني (يسار 1)</option>
+            <option value="hospital_l2">المستشفى الميداني (يسار 2)</option>
+            <option value="hospital_r1">المستشفى الميداني (يمين 1)</option>
+            <option value="hospital_r2">المستشفى الميداني (يمين 2)</option>
+            <option value="oil_refinery_r">مصفاة النفط (يمين)</option>
+            <option value="tech_center">مركز التقنية (يمين)</option>
+          </select>
+          <input type="text" id="desert-attack-time" placeholder="وقت هجوم البئر (مثال: 23:15)" hidden />
+          <input type="text" id="desert-assignees-input" placeholder="اكتب الأسماء (مثال: al7ot1, DRAGONSTONE)" />
+          <button type="submit">حفظ المبنى</button>
+          <button type="button" id="desert-clear-btn">مسح المبنى</button>
+          <span id="desert-edit-status"></span>
+        </form>
+      </section>
+
       <section class="section-block registrants-section" aria-labelledby="registrants-heading">
-        <div class="section-heading registrants-heading">
-          <h2 id="registrants-heading">المسجلين</h2>
-          <span class="total-pill"><b id="total-count">0</b> لاعب</span>
+        <div class="section-heading section-heading-row">
+          <div class="heading-group">
+            <h2 id="registrants-heading">المسجلين</h2>
+            <span class="pill" id="total-count">0</span>
+          </div>
+          <button id="copyRosterBtn" type="button" class="copy-roster-btn">📋 نسخ التشكيلة (واتساب / ديسكورد)</button>
         </div>
-        <button type="button" id="copyRosterBtn" class="copy-roster-btn">
-          📋 نسخ التشكيلة (واتساب / ديسكورد)
-        </button>
-        <div class="registrant-groups" id="registrant-groups">
-          <article class="group-card">
-            <div class="group-head"><h3>فريق A</h3><strong>0</strong></div>
-            <div class="force-summary">دبابة 0  طيارة 0  صاروخ 0</div>
-            <p class="empty-state">لا أحد بعد</p>
-          </article>
-          <article class="group-card">
-            <div class="group-head"><h3>فريق B</h3><strong>0</strong></div>
-            <div class="force-summary">دبابة 0  طيارة 0  صاروخ 0</div>
-            <p class="empty-state">لا أحد بعد</p>
-          </article>
-          <article class="group-card">
-            <div class="group-head"><h3>احتياط</h3><strong>0</strong></div>
-            <div class="force-summary">دبابة 0  طيارة 0  صاروخ 0</div>
-            <p class="empty-state">لا أحد بعد</p>
-          </article>
-        </div>
+        <div id="registrant-groups" class="groups-grid"></div>
       </section>
 
-      <section id="season7-leaderboard" class="lb-card" aria-label="ترتيب الموسم 7">
-        <div class="lb-head">
-          <h2>ترتيب الموسم 7</h2>
-          <input id="lbSearch" type="search" placeholder="ابحث عن لاعب..." />
+      <section id="season7-leaderboard" class="lb-card">
+        <div class="lb-header">
+          <div>
+            <h2 class="lb-title">🏆 ترتيب الموسم 7</h2>
+            <div class="lb-sub">الترتيب المباشر للاعبين</div>
+          </div>
+          <input id="lbSearch" class="lb-search" type="search" placeholder="ابحث عن لاعب..." />
         </div>
-
-        <div id="lbList"></div>
         <div id="lbPinned"></div>
-
-        <button type="button" id="lbToggleMore" class="lb-more" hidden>عرض الكل</button>
+        <div id="lbList" class="lb-list"></div>
+        <button id="lbToggleMore" class="lb-more-btn" type="button" hidden>عرض الكل</button>
       </section>
-<section id="train-schedule" class="train-section" dir="rtl">
-  <div class="train-bg-overlay"></div>
-  <div class="train-content">
-    <div class="train-header">
-      <div>
-        <h2>جدول قطار التحالف</h2>
-        <p class="train-subtitle">القائد والملاك الحارس لكل يوم من أيام الأسبوع</p>
-      </div>
-      <div class="train-tabs" role="tablist">
-        <button type="button" class="train-tab active" data-train="1">القطار الأول · 5:00 م</button>
-        <button type="button" class="train-tab" data-train="2">القطار الثاني · 9:00 م</button>
-      </div>
-    </div>
 
-    <div class="train-table-wrap">
-      <table class="train-table">
-        <thead>
-          <tr>
-            <th>رقم</th>
-            <th>اليوم</th>
-            <th>القائد</th>
-            <th>الملاك الحارس</th>
-          </tr>
-        </thead>
-        <tbody id="train-schedule-body">
-          <tr><td colspan="4">جاري التحميل...</td></tr>
-        </tbody>
-      </table>
-    </div>
+      <section id="train-schedule" class="card">
+        <div class="section-head">
+          <h2>🚆 جدول قطار التحالف</h2>
+          <p>القائد والملاك الحارس لكل يوم من أيام الأسبوع</p>
+        </div>
 
-    <form id="train-edit-form" class="train-edit-form" hidden>
-      <h3>تعديل صف في الجدول</h3>
-      <div class="train-edit-grid">
-        <select id="train-edit-no" aria-label="رقم القطار">
-          <option value="1">القطار الأول (5:00 م)</option>
-          <option value="2">القطار الثاني (9:00 م)</option>
-        </select>
-        <select id="train-edit-day" aria-label="اليوم">
-          <option value="1">1 - الاثنين</option>
-          <option value="2">2 - الثلاثاء</option>
-          <option value="3">3 - الأربعاء</option>
-          <option value="4">4 - الخميس</option>
-          <option value="5">5 - الجمعة</option>
-          <option value="6">6 - السبت</option>
-          <option value="7">7 - الأحد</option>
-        </select>
-        <input id="train-edit-conductor" type="text" placeholder="اسم القائد" />
-        <input id="train-edit-guardian" type="text" placeholder="اسم الملاك الحارس" />
-        <button type="submit" class="train-save-btn">حفظ التعديل</button>
-      </div>
-      <p id="train-edit-status" class="train-edit-status"></p>
-    </form>
-  </div>
-</section>
-      <footer class="admin-footer">
-        <button type="button" class="admin-link" id="admin-open">للمشرفين: دخول</button>
-        <span>·</span>
-        <span id="registration-state">التسجيل مفتوح</span>
-      </footer>
+        <div class="train-tabs" role="tablist" aria-label="اختيار القطار">
+          <button type="button" class="train-tab active" data-train="1" role="tab" aria-selected="true">القطار الأول · 5:00 م</button>
+          <button type="button" class="train-tab" data-train="2" role="tab" aria-selected="false">القطار الثاني · 9:00 م</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="train-table">
+            <thead>
+              <tr>
+                <th>رقم</th>
+                <th>اليوم</th>
+                <th>القائد</th>
+                <th>الملاك الحارس</th>
+              </tr>
+            </thead>
+            <tbody id="train-schedule-body">
+              <tr><td colspan="4">جاري التحميل...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <form id="train-edit-form" class="admin-inline-form" hidden>
+          <h3>تعديل صف في الجدول</h3>
+          <div class="inline-fields">
+            <select id="train-edit-no" aria-label="رقم القطار">
+              <option value="1">القطار الأول (5:00 م)</option>
+              <option value="2">القطار الثاني (9:00 م)</option>
+            </select>
+            <select id="train-edit-day" aria-label="اليوم">
+              <option value="1">1 - الاثنين</option>
+              <option value="2">2 - الثلاثاء</option>
+              <option value="3">3 - الأربعاء</option>
+              <option value="4">4 - الخميس</option>
+              <option value="5">5 - الجمعة</option>
+              <option value="6">6 - السبت</option>
+              <option value="7">7 - الأحد</option>
+            </select>
+            <input type="text" id="train-edit-conductor" placeholder="اسم القائد" required />
+            <input type="text" id="train-edit-guardian" placeholder="اسم الملاك الحارس" required />
+            <button type="submit">حفظ التعديل</button>
+          </div>
+          <p id="train-edit-status" class="muted"></p>
+        </form>
+      </section>
     </main>
+
+    <footer class="site-footer">
+      <button type="button" id="admin-open" class="admin-link">للمشرفين: دخول</button>
+      <span class="footer-sep">·</span>
+      <span id="registration-state">التسجيل مفتوح</span>
+    </footer>
   </div>
 
   <dialog id="admin-dialog" class="admin-dialog">
-    <form method="dialog" class="dialog-top"><h2>لوحة المشرف</h2><button class="close-dialog" aria-label="إغلاق">×</button></form>
+    <form method="dialog" class="dialog-head">
+      <h3>لوحة المشرفين</h3>
+      <button type="submit" aria-label="إغلاق">✕</button>
+    </form>
+
     <div id="admin-login-view">
-      <p class="dialog-description">سجّل الدخول بحساب المشرف لإدارة التسجيل والموعد.</p>
-      <label class="field-label" for="admin-email">البريد الإلكتروني</label>
-      <input id="admin-email" type="email" placeholder="admin@example.com" autocomplete="username">
-      <label class="field-label" for="admin-password">كلمة المرور</label>
-      <input id="admin-password" type="password" placeholder="كلمة المرور" autocomplete="current-password">
-      <button class="submit-button" id="admin-login" type="button">دخول</button>
+      <label class="field">
+        <span>البريد الإلكتروني</span>
+        <input id="admin-email" type="email" autocomplete="username" />
+      </label>
+      <label class="field">
+        <span>كلمة المرور</span>
+        <input id="admin-password" type="password" autocomplete="current-password" />
+      </label>
+      <button type="button" id="admin-login" class="primary-button">دخول</button>
     </div>
+
     <div id="admin-controls-view" hidden>
       <div class="admin-status-row">
-        <span>حالة التسجيل</span><strong id="admin-registration-status">مفتوح</strong>
+        <span>حالة التسجيل: <strong id="admin-registration-status">مفتوح</strong></span>
+        <button type="button" id="toggle-registration" class="secondary-button">قفل التسجيل</button>
       </div>
-      <button class="secondary-button" id="toggle-registration" type="button">قفل التسجيل</button>
-      <button id="reset-registrations-btn" type="button" class="btn-danger">تصفير قائمة المسجلين</button>
-      <label class="field-label" for="admin-event-date">تاريخ المعركة</label>
-      <input id="admin-event-date" type="date">
-      <label class="field-label" for="admin-start-time">وقت البداية</label>
-      <input id="admin-start-time" type="time">
-      <label class="field-label" for="admin-end-time">وقت النهاية</label>
-      <input id="admin-end-time" type="time">
-      <button class="submit-button" id="save-event" type="button">حفظ الموعد</button>
+      <div class="field-grid">
+        <label class="field">
+          <span>تاريخ المعركة</span>
+          <input id="admin-event-date" type="date" />
+        </label>
+        <label class="field">
+          <span>بداية المعركة</span>
+          <input id="admin-start-time" type="time" />
+        </label>
+        <label class="field">
+          <span>نهاية المعركة</span>
+          <input id="admin-end-time" type="time" />
+        </label>
+      </div>
+      <button type="button" id="save-event" class="secondary-button">حفظ الموعد</button>
 
-      <hr class="lb-admin-divider" />
-      <div class="lb-admin-box">
-        <h3>إدارة ترتيب اللاعبين (الموسم 7)</h3>
-        <div class="lb-admin-inline-add">
+      <div class="admin-lb-box">
+        <h4>إدارة ترتيب الموسم 7</h4>
+        <div class="admin-lb-add">
           <input id="lb-admin-name" type="text" placeholder="اسم اللاعب" />
-          <input id="lb-admin-points" type="number" placeholder="الرقم / النقاط" />
-          <button type="button" id="lb-admin-add" class="secondary-button">إضافة</button>
+          <input id="lb-admin-points" type="number" placeholder="الرقم" />
+          <button type="button" id="lb-admin-add" class="secondary-button">إضافة لاعب</button>
         </div>
-        <div id="lb-admin-items" class="lb-admin-items"></div>
+        <div id="lb-admin-items" class="admin-lb-items"></div>
       </div>
 
-      <button class="logout-button" id="admin-logout" type="button">تسجيل خروج المشرف</button>
-    </div>
-    <p class="admin-message" id="admin-message" role="status"></p>
-  </dialog>
+      <div class="admin-danger-zone">
+        <button type="button" id="reset-registrations-btn" class="danger-button">تصفير قائمة المسجلين</button>
+      </div>
 
-  <script>
-    // يمنع ظهور أخطاء التهيئة في حال لم يضف المستخدم بيانات Supabase بعد.
-  </script>
+      <button type="button" id="admin-logout" class="ghost-button">تسجيل الخروج</button>
+    </div>
+
+    <p id="admin-message" class="form-note"></p>
+  </dialog>
 </body>
 </html>
