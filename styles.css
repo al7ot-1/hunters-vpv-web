@@ -271,3 +271,53 @@ input::placeholder{color:#a69bc8}
 .train-edit-grid select,.train-edit-grid input{width:100%;height:46px;margin:0;padding:0 12px;border:1.5px solid var(--border);border-radius:12px;background:var(--surface-2);color:var(--text)}
 .train-save-btn{height:46px;padding:0 16px;border:0;border-radius:12px;background:var(--gold);color:#211642;font-weight:900}
 .train-edit-status{margin:10px 0 0;color:var(--gold);font-size:14px}
+
+.desert-map {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background-size: cover;
+  background-position: center;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.building-slot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: rgba(15, 18, 32, 0.86);
+  border: 1px solid rgba(255, 204, 77, 0.65);
+  color: #fff;
+  border-radius: 10px;
+  padding: 6px 10px;
+  min-width: 115px;
+  max-width: 190px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.building-slot.small {
+  min-width: 92px;
+  max-width: 135px;
+  padding: 4px 6px;
+  font-size: 12px;
+}
+
+.building-slot .slot-title {
+  display: block;
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+.building-slot .slot-assignees {
+  display: block;
+  color: #ffd15c;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 768px) {
+  .building-slot { min-width: 72px; font-size: 10px; padding: 3px 5px; }
+}
