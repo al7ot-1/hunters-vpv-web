@@ -386,3 +386,34 @@ select {
   color: #211642;
   border: 0;
 }
+
+/* Override remaining light/default controls */
+select,
+input,
+textarea {
+  background-color: var(--surface-2, #1b1438);
+  color: var(--text, #f4f1ff);
+  border-color: var(--border, rgba(255, 255, 255, 0.16));
+}
+
+.admin-inline-form,
+.admin-inline-form .inline-fields {
+  background: rgba(23, 17, 47, 0.92);
+  color: var(--text, #f4f1ff);
+}
+
+.admin-inline-form button,
+.admin-inline-form input[type="submit"],
+.lb-more-btn,
+#desert-clear-btn {
+  background: var(--surface-3, #29204f);
+  color: var(--gold, #ffd15c);
+  border: 1px solid var(--gold, #ffd15c);
+}
+
+.admin-inline-form button[type="submit"],
+#submit-button {
+  background: var(--gold, #ffd15c);
+  color: #211642;
+  border: 0;
+}
