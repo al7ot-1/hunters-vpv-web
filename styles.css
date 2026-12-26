@@ -272,6 +272,7 @@ input::placeholder{color:#a69bc8}
 .train-save-btn{height:46px;padding:0 16px;border:0;border-radius:12px;background:var(--gold);color:#211642;font-weight:900}
 .train-edit-status{margin:10px 0 0;color:var(--gold);font-size:14px}
 
+/* Desert Plan */
 .desert-map {
   position: relative;
   width: 100%;
@@ -291,7 +292,7 @@ input::placeholder{color:#a69bc8}
   border-radius: 10px;
   padding: 6px 10px;
   min-width: 115px;
-  max-width: 190px;
+  max-width: 240px;
   text-align: center;
   cursor: pointer;
 }
@@ -309,15 +310,29 @@ input::placeholder{color:#a69bc8}
   opacity: 0.85;
 }
 
+.building-slot .slot-time {
+  display: inline-block;
+  margin-bottom: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 209, 92, 0.18);
+  color: #ffe28a;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.building-slot .slot-time:empty {
+  display: none;
+}
+
 .building-slot .slot-assignees {
   display: block;
   color: #ffd15c;
   font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: pre-line;
+  line-height: 1.35;
 }
 
 @media (max-width: 768px) {
-  .building-slot { min-width: 72px; font-size: 10px; padding: 3px 5px; }
+  .building-slot { min-width: 72px; max-width: 140px; font-size: 10px; padding: 3px 5px; }
 }
