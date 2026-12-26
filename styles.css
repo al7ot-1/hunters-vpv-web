@@ -336,3 +336,53 @@ input::placeholder{color:#a69bc8}
 @media (max-width: 768px) {
   .building-slot { min-width: 72px; max-width: 140px; font-size: 10px; padding: 3px 5px; }
 }
+
+/* Fix white background on buttons, selects & inline forms */
+select {
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 10px;
+  font: inherit;
+}
+
+.lb-more-btn {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 12px;
+  padding: 10px;
+  border: 1px solid var(--gold);
+  border-radius: 12px;
+  background: var(--surface-3);
+  color: var(--gold);
+  font-weight: 800;
+}
+
+.admin-inline-form {
+  margin-top: 16px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: rgba(23, 17, 47, 0.9);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.admin-inline-form button {
+  height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--gold);
+  border-radius: 10px;
+  background: var(--surface-3);
+  color: var(--gold);
+  font-weight: 800;
+}
+
+.admin-inline-form button[type="submit"] {
+  background: var(--gold);
+  color: #211642;
+  border: 0;
+}
