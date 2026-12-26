@@ -98,7 +98,88 @@
           <p class="form-hint" id="form-hint">تأكد من بياناتك قبل التسجيل. لا يمكن تكرار اسم اللاعب.</p>
         </form>
       </section>
+<section id="desert-plan" class="card">
+  <div class="section-head">
+    <h2>🏜️ خطة الصحراء</h2>
+    <p>توزيع اللاعبين على المباني</p>
+  </div>
 
+  <div class="desert-map" style="background-image: url('desert-plan.jpg');">
+    <button type="button" class="building-slot" data-slot="nuclear_well" style="top: 23%; left: 50%;">
+      <span class="slot-title">البئر النووي</span>
+      <strong class="slot-assignees" id="slot-nuclear_well">—</strong>
+    </button>
+
+    <button type="button" class="building-slot" data-slot="arsenal" style="top: 66%; left: 36%;">
+      <span class="slot-title">الترسانة</span>
+      <strong class="slot-assignees" id="slot-arsenal">—</strong>
+    </button>
+
+    <button type="button" class="building-slot" data-slot="mercenary_factory" style="top: 66%; left: 63%;">
+      <span class="slot-title">مصنع المرتزقة</span>
+      <strong class="slot-assignees" id="slot-mercenary_factory">—</strong>
+    </button>
+
+    <button type="button" class="building-slot small" data-slot="info_center" style="top: 16%; left: 16%;">
+      <span class="slot-title">مركز المعلومات</span>
+      <strong class="slot-assignees" id="slot-info_center">—</strong>
+    </button>
+
+    <button type="button" class="building-slot small" data-slot="oil_refinery_l" style="top: 36%; left: 16%;">
+      <span class="slot-title">مصفاة النفط</span>
+      <strong class="slot-assignees" id="slot-oil_refinery_l">—</strong>
+    </button>
+
+    <button type="button" class="building-slot small" data-slot="hospital_l1" style="top: 59%; left: 16%;">
+      <span class="slot-title">المستشفى الميداني</span>
+      <strong class="slot-assignees" id="slot-hospital_l1">—</strong>
+    </button>
+
+    <button type="button" class="building-slot small" data-slot="hospital_l2" style="top: 81%; left: 16%;">
+      <span class="slot-title">المستشفى الميداني</span>
+      <strong class="slot-assignees" id="slot-hospital_l2">—</strong>
+    </button>
+
+    <button type="button" class="building-slot small" data-slot="hospital_r1" style="top: 16%; left: 84%;">
+      <span class="slot-title">المستشفى الميداني</span>
+      <strong class="slot-assignees" id="slot-hospital_r1">—</strong>
+    </button>
+
+    <button type="button" class="building-slot small" data-slot="hospital_r2" style="top: 39%; left: 84%;">
+      <span class="slot-title">المستشفى الميداني</span>
+      <strong class="slot-assignees" id="slot-hospital_r2">—</strong>
+    </button>
+
+    <button type="button" class="building-slot small" data-slot="oil_refinery_r" style="top: 62%; left: 84%;">
+      <span class="slot-title">مصفاة النفط</span>
+      <strong class="slot-assignees" id="slot-oil_refinery_r">—</strong>
+    </button>
+
+    <button type="button" class="building-slot small" data-slot="tech_center" style="top: 82%; left: 84%;">
+      <span class="slot-title">مركز التقنية</span>
+      <strong class="slot-assignees" id="slot-tech_center">—</strong>
+    </button>
+  </div>
+
+  <form id="desert-edit-form" class="admin-inline-form" hidden>
+    <select id="desert-slot-select">
+      <option value="nuclear_well">البئر النووي</option>
+      <option value="arsenal">الترسانة</option>
+      <option value="mercenary_factory">مصنع المرتزقة</option>
+      <option value="info_center">مركز المعلومات (يسار)</option>
+      <option value="oil_refinery_l">مصفاة النفط (يسار)</option>
+      <option value="hospital_l1">المستشفى الميداني (يسار 1)</option>
+      <option value="hospital_l2">المستشفى الميداني (يسار 2)</option>
+      <option value="hospital_r1">المستشفى الميداني (يمين 1)</option>
+      <option value="hospital_r2">المستشفى الميداني (يمين 2)</option>
+      <option value="oil_refinery_r">مصفاة النفط (يمين)</option>
+      <option value="tech_center">مركز التقنية (يمين)</option>
+    </select>
+    <input type="text" id="desert-assignees-input" placeholder="اكتب الأسماء (مثال: al7ot1, DRAGONSTONE)" />
+    <button type="submit">حفظ المبنى</button>
+    <span id="desert-edit-status"></span>
+  </form>
+</section>
       <section class="section-block registrants-section" aria-labelledby="registrants-heading">
         <div class="section-heading registrants-heading">
           <h2 id="registrants-heading">المسجلين</h2>
