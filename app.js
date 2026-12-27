@@ -691,41 +691,104 @@
   }
 
 // --- خطة الصحراء (desert_plan) ---
-  function formatAssigneesList(text) {
-    return String(text || "")
-      .split(/[,،\n]+/)
-      .map((s) => s.trim())
-      .filter(Boolean)
-      .join("\n");
-  }
+function formatAssigneesList(text) {
+  return String(text || "")
+    .split(/[,،\n]+/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .join("\n");
+}
 
-  async function loadDesertPlan() {
-    if (!supabase) return;
-    const { data, error } = await supabase
-      .from("desert_plan")
-      .select("slot_key, assignees, attack_time");
-    if (error) return;
+async function loadDesertPlan() {
+  if (!supabase) return;
+  const { data, error } = await supabase
+    .from("desert_plan")
+    .select("slot_key, assignees, attack_time");
+  if (error) return;
 
-    const map = new Map((data || []).map((r) => [r.slot_key, r]));
-    document.querySelectorAll(".building-slot").forEach((btn) => {
+  const map = new Map((data || []).map((r) => [r.slot_key, r]));
+  document.querySelectorAll(".building-slot").forEach((btn) => {
+    const key = btn.dataset.slot;
+    const row = map.get(key);
+    const el = document.getElementById(`slot-${key}`);
+    if (el) {
+      const formatted = formatAssigneesList(row?.assignees || "");
+      el.textContent = formatted || "—";
+      el.dataset.raw = row?.assignees || "";
+    }
+    if (key === "nuclear_well") {
+      const timeEl = document.getElementById("slot-time-nuclear_well");
+      if (timeEl) {
+        const t = (row?.attack_time || "").trim();
+        timeEl.textContent = t ? `🕒 ${t}` : "";
+        timeEl.dataset.raw = t;
+      }
+    }
+  });
+}
+
+function initDesertAdminForm() {
+  const form = document.getElementById("desert-edit-form");
+  if (!form || !supabase) return;
+  form.hidden = !adminSession;
+  if (!adminSession || form.dataset.bound) return;
+  form.dataset.bound = "1";
+
+  const select = document.getElementById("desert-slot-select");
+  const input = document.getElementById("desert-assignees-input");
+  const timeInput = document.getElementById("desert-attack-time");
+  const clearBtn = document.getElementById("desert-clear-btn");
+  const statusEl = document.getElementById("desert-edit-status");
+
+  const syncSlotInputs = (key) => {
+    const el = document.getElementById(`slot-${key}`);
+    if (input) input.value = el?.dataset.raw || "";
+    if (timeInput) {
+      const isNuclear = key === "nuclear_well";
+      timeInput.hidden = !isNuclear;
+      const timeEl = document.getElementById("slot-time-nuclear_well");
+      timeInput.value = isNuclear ? (timeEl?.dataset.raw || "") : "";
+    }
+  };
+
+  select?.addEventListener("change", () => syncSlotInputs(select.value));
+
+  document.querySelectorAll(".building-slot").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (!adminSession) return;
       const key = btn.dataset.slot;
-      const row = map.get(key);
-      const el = document.getElementById(`slot-${key}`);
-      if (el) {
-        const formatted = formatAssigneesList(row?.assignees || "");
-        el.textContent = formatted || "—";
-        el.dataset.raw = row?.assignees || "";
-      }
-      if (key === "nuclear_well") {
-        const timeEl = document.getElementById("slot-time-nuclear_well");
-        if (timeEl) {
-          const t = (row?.attack_time || "").trim();
-          timeEl.textContent = t ? `🕒 ${t}` : "";
-          timeEl.dataset.raw = t;
-        }
-      }
+      if (select) select.value = key;
+      syncSlotInputs(key);
     });
-  }
+  });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const slot_key = select.value;
+    const assignees = input.value.trim();
+    const attack_time = slot_key === "nuclear_well" ? (timeInput?.value.trim() || "") : "";
+    const { error } = await supabase
+      .from("desert_plan")
+      .upsert({ slot_key, assignees, attack_time, updated_at: new Date().toISOString() });
+    if (statusEl) statusEl.textContent = error ? `خطأ: ${error.message}` : "تم الحفظ.";
+    if (!error) await loadDesertPlan();
+  });
+
+  clearBtn?.addEventListener("click", async () => {
+    if (!adminSession) return;
+    const slot_key = select.value;
+    const { error } = await supabase
+      .from("desert_plan")
+      .upsert({ slot_key, assignees: "", attack_time: "", updated_at: new Date().toISOString() });
+    if (statusEl) statusEl.textContent = error ? `خطأ: ${error.message}` : "تم مسح المبنى.";
+    if (!error) {
+      syncSlotInputs(slot_key);
+      await loadDesertPlan();
+    }
+  });
+
+  if (select) syncSlotInputs(select.value);
+}
 
   function initDesertAdminForm() {
     const form = document.getElementById("desert-edit-form");
