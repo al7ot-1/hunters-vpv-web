@@ -417,3 +417,11 @@ textarea {
   color: #211642;
   border: 0;
 }
+
+.building-slot {
+  font-size: clamp(9px, 1vw, 12px);
+  line-height: 1.15;
+  padding: 4px 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
