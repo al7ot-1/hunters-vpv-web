@@ -853,38 +853,6 @@ function initDesertAdminForm() {
     if (select) syncSlotInputs(select.value);
   }
 
-  function initDesertAdminForm() {
-    const form = document.getElementById("desert-edit-form");
-    if (!form || !supabase) return;
-    form.hidden = !adminSession;
-    if (!adminSession || form.dataset.bound) return;
-    form.dataset.bound = "1";
-
-    document.querySelectorAll(".building-slot").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        if (!adminSession) return;
-        const key = btn.dataset.slot;
-        const select = document.getElementById("desert-slot-select");
-        const input = document.getElementById("desert-assignees-input");
-        const current = document.getElementById(`slot-${key}`)?.textContent || "";
-        if (select) select.value = key;
-        if (input) input.value = current === "—" ? "" : current;
-      });
-    });
-
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const slot_key = document.getElementById("desert-slot-select").value;
-      const assignees = document.getElementById("desert-assignees-input").value.trim();
-      const statusEl = document.getElementById("desert-edit-status");
-      const { error } = await supabase
-        .from("desert_plan")
-        .upsert({ slot_key, assignees, updated_at: new Date().toISOString() });
-      if (statusEl) statusEl.textContent = error ? `خطأ: ${error.message}` : "تم الحفظ.";
-      if (!error) await loadDesertPlan();
-    });
-  }
-
   $("copyRosterBtn")?.addEventListener("click", copyRoster);
   $("reset-registrations-btn")?.addEventListener("click", resetRegistrations);
   document.querySelectorAll(".team-option").forEach(btn => btn.addEventListener("click", () => setTeam(btn.dataset.team)));
